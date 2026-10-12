@@ -40,6 +40,7 @@ BENDER_LOCK = $(PB_ROOT)/Bender.lock
 
 COMMON_TARGS += -t rtl -t cva6 -t cv64a6_imafdchsclic_sv39_wb -t snitch_cluster -t pb_gen_rtl
 SIM_TARGS += -t simulation -t test -t idma_test
+FPGA_TARGS += -t xilinx -t fpga -t tech_cells_generic_include_xilinx_xpm -t scm_use_fpga_scm
 
 # Get rid of non-existing PD path dependency warnings
 BENDER += --suppress W22
@@ -203,6 +204,12 @@ SIM_DIR = $(PB_ROOT)
 include $(PB_ROOT)/target/sim/vsim/vsim.mk
 include $(PB_ROOT)/target/sim/traces.mk
 
+########
+# FPGA #
+########
+
+include $(PB_ROOT)/target/fpga/fpga.mk
+
 ##################
 # Snitch cluster #
 ##################
@@ -262,6 +269,10 @@ help:
 	@echo -e "${Green}vsim-run             ${Black}Run QuestaSim simulation in GUI mode w/o optimization."
 	@echo -e "${Green}vsim-run-batch       ${Black}Run QuestaSim simulation in batch mode w/ optimization."
 	@echo -e "${Green}vsim-clean           ${Black}Clean QuestaSim simulation files."
+	@echo -e ""
+	@echo -e "FPGA targets:"
+	@echo -e "${Green}fpga-all             ${Black}Generate, package and build the FPGA design with Vivado."
+	@echo -e "${Green}fpga-clean           ${Black}Clean the FPGA build."
 	@echo -e ""
 	@echo -e "Additional miscellaneous targets:"
 	@echo -e "${Green}traces               ${Black}Generate the better readable traces in .logs/trace_hart_<hart_id>.txt."
