@@ -8,8 +8,19 @@ PB_ROOT ?= $(shell pwd)
 PB_GEN_DIR = $(PB_ROOT)/.generated
 BENDER_ROOT ?= $(PB_ROOT)/.bender
 
+# Testbench, which selects the simulated design:
+# - `tb_picobello_top`: full SoC, with Cheshire and the Snitch clusters
+# - `tb_picobello_dse`: design-space exploration (DSE), with an external host and traffic
+#   generators. `FLOO_CFG=cfg/rt_<name>.yml` selects the scenario.
+TB_DUT ?= tb_picobello_top
+
 # Configuration files
+ifeq ($(TB_DUT),tb_picobello_dse)
 FLOO_CFG  ?= $(PB_ROOT)/cfg/rt_intra_flow_1h_endpoint.yml
+# Keep the generated files apart from those of the full SoC (`sw.mk` sets this variable again)
+override PB_GEN_DIR = $(PB_ROOT)/.generated/dse
+endif
+FLOO_CFG  ?= $(PB_ROOT)/cfg/picobello_noc.yml
 SN_CFG	  ?= $(PB_ROOT)/cfg/snitch_cluster.json
 PLIC_CFG  ?= $(PB_ROOT)/cfg/rv_plic.cfg.hjson
 SLINK_CFG ?= $(PB_ROOT)/cfg/serial_link.hjson
@@ -38,8 +49,14 @@ BENDER_LOCK = $(PB_ROOT)/Bender.lock
 # Bender flags #
 ################
 
-COMMON_TARGS += -t rtl -t cva6 -t cv64a6_imafdchsclic_sv39_wb -t snitch_cluster -t pb_gen_rtl
-SIM_TARGS += -t simulation -t test -t idma_test -t floo_test
+COMMON_TARGS += -t rtl -t cva6 -t cv64a6_imafdchsclic_sv39_wb
+ifeq ($(TB_DUT),tb_picobello_dse)
+COMMON_TARGS += -t dse
+SIM_TARGS += -t floo_test
+else
+COMMON_TARGS += -t snitch_cluster -t pb_gen_rtl
+endif
+SIM_TARGS += -t simulation -t test -t idma_test
 FPGA_TARGS += -t xilinx -t fpga -t tech_cells_generic_include_xilinx_xpm -t scm_use_fpga_scm
 
 # Get rid of non-existing PD path dependency warnings
@@ -92,16 +109,20 @@ pb-addrmap: $(PB_GEN_DIR)/pb_addrmap.h $(PB_GEN_DIR)/pb_addrmap.svh
 # Cheshire #
 ############
 
-# CLINTCORES ?= 17
-# include $(CHS_ROOT)/cheshire.mk
+# AXI-REALM register file for the SoC tiles. Cheshire does not use AXI-REALM.
+AXIRT_NUM_MGRS = 1
+AXIRT_NUM_SUBS = 16
 
-# $(CHS_ROOT)/hw/rv_plic.cfg.hjson: $(OTPROOT)/.generated2
-# $(OTPROOT)/.generated2: $(PLIC_CFG)
-# 	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+CLINTCORES ?= 17
+include $(CHS_ROOT)/cheshire.mk
 
-# $(CHS_ROOT)/hw/serial_link.hjson: $(CHS_SLINK_DIR)/.generated2
-# $(CHS_SLINK_DIR)/.generated2:	$(SLINK_CFG)
-# 	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+$(CHS_ROOT)/hw/rv_plic.cfg.hjson: $(OTPROOT)/.generated2
+$(OTPROOT)/.generated2: $(PLIC_CFG)
+	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+
+$(CHS_ROOT)/hw/serial_link.hjson: $(CHS_SLINK_DIR)/.generated2
+$(CHS_SLINK_DIR)/.generated2:	$(SLINK_CFG)
+	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
 
 ##################
 # Snitch Cluster #
@@ -114,21 +135,11 @@ include $(SN_ROOT)/make/rtl.mk
 $(SN_CFG): $(FLOO_CFG)
 	@sed -i 's/nr_clusters: .*/nr_clusters: $(SN_CLUSTERS),/' $@
 
-# .PHONY: sn-hw-clean sn-hw-all
+.PHONY: sn-hw-clean sn-hw-all
 
 sn-hw-all: $(SN_CFG) $(SN_CLUSTER_WRAPPER) $(SN_CLUSTER_PKG)
 sn-hw-clean:
 	rm -rf $(SN_CLUSTER_WRAPPER) $(SN_CLUSTER_PKG)
-
-###########################
-# Floo DMA test registers #
-###########################
-
-FLOO_DMA_REGS  	?= $(PB_ROOT)/target/sim/src/floo_dma_regs
-REGTOOL    		?= $(shell $(BENDER) path register_interface)/vendor/lowrisc_opentitan/util/regtool.py
-
-floo_dma_regs: $(FLOO_DMA_REGS)/floo_dma.hjson $(REGTOOL)
-	$(REGTOOL) -r -t $(FLOO_DMA_REGS) $<
 
 ###########
 # FlooNoC #
@@ -151,6 +162,18 @@ floo-clean:
 	rm -f $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv
 	rm -f $(PB_GEN_DIR)/picobello_addrmap.rdl
 
+###########################
+# Floo DMA test registers #
+###########################
+
+FLOO_DMA_REGS ?= $(PB_ROOT)/target/sim/src/floo_dma_regs
+REGTOOL       ?= $(shell $(BENDER) path register_interface)/vendor/lowrisc_opentitan/util/regtool.py
+
+.PHONY: floo_dma_regs
+
+floo_dma_regs: $(FLOO_DMA_REGS)/floo_dma.hjson $(REGTOOL)
+	$(REGTOOL) -r -t $(FLOO_DMA_REGS) $<
+
 ###################
 # Physical Design #
 ###################
@@ -162,22 +185,22 @@ SPU_REMOTE ?= git@iis-git.ee.ethz.ch:picobello/fhg_spu_cluster.git
 SPU_COMMIT ?= main
 SPU_DIR = $(PB_ROOT)/.deps/fhg_spu_cluster
 
-# .PHONY: init-pd clean-pd
+.PHONY: init-pd clean-pd
 
-# init-pd: $(PD_DIR) $(SPU_DIR)
-# $(PD_DIR):
-# 	git clone $(PD_REMOTE) $(PD_DIR)
-# 	cd $(PD_DIR) && git checkout $(PD_COMMIT)
+init-pd: $(PD_DIR) $(SPU_DIR)
+$(PD_DIR):
+	git clone $(PD_REMOTE) $(PD_DIR)
+	cd $(PD_DIR) && git checkout $(PD_COMMIT)
 
-# $(SPU_DIR):
-# 	-git clone $(SPU_REMOTE) $(SPU_DIR)
-# 	-cd $(SPU_DIR) && git checkout $(SPU_COMMIT)
+$(SPU_DIR):
+	-git clone $(SPU_REMOTE) $(SPU_DIR)
+	-cd $(SPU_DIR) && git checkout $(SPU_COMMIT)
 
-# clean-pd:
-# 	rm -rf $(PD_DIR)
-# 	rm -rf $(SPU_DIR)
+clean-pd:
+	rm -rf $(PD_DIR)
+	rm -rf $(SPU_DIR)
 
-# -include $(PD_DIR)/pd.mk
+-include $(PD_DIR)/pd.mk
 
 
 #########################
@@ -202,28 +225,28 @@ clean: picobello-hw-clean
 # Software #
 ############
 
-# include $(PB_ROOT)/sw/sw.mk
+include $(PB_ROOT)/sw/sw.mk
 
 ##############
 # Simulation #
 ##############
 
-TB_DUT ?= tb_picobello_fpga_fair
+SIM_DIR = $(PB_ROOT)
 
 include $(PB_ROOT)/target/sim/vsim/vsim.mk
 include $(PB_ROOT)/target/sim/traces.mk
-
-##################
-# Snitch cluster #
-##################
-
-$(call sn_include_deps)
 
 ########
 # FPGA #
 ########
 
 include $(PB_ROOT)/target/fpga/fpga.mk
+
+##################
+# Snitch cluster #
+##################
+
+$(call sn_include_deps)
 
 ########
 # Misc #
@@ -278,6 +301,17 @@ help:
 	@echo -e "${Green}vsim-run             ${Black}Run QuestaSim simulation in GUI mode w/o optimization."
 	@echo -e "${Green}vsim-run-batch       ${Black}Run QuestaSim simulation in batch mode w/ optimization."
 	@echo -e "${Green}vsim-clean           ${Black}Clean QuestaSim simulation files."
+	@echo -e ""
+	@echo -e "Design-space exploration (add TB_DUT=tb_picobello_dse, select the scenario with FLOO_CFG=cfg/rt_<name>.yml):"
+	@echo -e "${Green}vsim-*               ${Black}Same targets as above."
+	@echo -e "${Green}vsim-run-batch-waves ${Black}Run in batch mode and dump WLF and VCD waves."
+	@echo -e "${Green}vsim-view-wlf        ${Black}Open the WLF waves in QuestaSim."
+	@echo -e "${Green}vsim-view-vcd        ${Black}Open the VCD waves in Surfer."
+	@echo -e "${Green}floo_dma_regs        ${Black}Regenerate the registers of the traffic generators."
+	@echo -e ""
+	@echo -e "FPGA targets:"
+	@echo -e "${Green}fpga-all             ${Black}Generate, package and build the FPGA design with Vivado."
+	@echo -e "${Green}fpga-clean           ${Black}Clean the FPGA build."
 	@echo -e ""
 	@echo -e "Additional miscellaneous targets:"
 	@echo -e "${Green}traces               ${Black}Generate the better readable traces in .logs/trace_hart_<hart_id>.txt."

@@ -9,6 +9,9 @@ network_type: "narrow-wide"
 routing:
   route_algo: "XY"
   use_id_table: true
+  # Reads and writes share the wide link
+  decouple_rw: "None"
+  vc_impl: naive
 
 protocols:
   - name: "narrow_in"
