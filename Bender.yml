@@ -46,6 +46,8 @@ sources:
       # Level 0.1
       - .generated/pb_soc_regs.sv
       - .generated/snitch_cluster_wrapper.sv
+  - hw/axi_delay.sv
+  - hw/axi_id_flattening.sv
 
   # Level 1
   - hw/picobello_pkg.sv
@@ -54,6 +56,7 @@ sources:
   # Level 2
   - hw/cluster_tile.sv
   - hw/cheshire_tile.sv
+  - hw/ext_narrow_tile.sv
   - hw/mem_tile.sv
   - hw/spm_tile.sv
   - hw/dummy_tile.sv

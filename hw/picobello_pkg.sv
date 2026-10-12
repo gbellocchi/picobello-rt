@@ -4,20 +4,28 @@
 //
 // Author: Tim Fischer <fischeti@iis.ee.ethz.ch>
 
+`include "axi/typedef.svh"
 `include "cheshire/typedef.svh"
+`include "register_interface/typedef.svh"
 
 package picobello_pkg;
 
   import floo_pkg::*;
   import floo_picobello_noc_pkg::*;
   import cheshire_pkg::*;
+`ifndef TARGET_DSE
   import snitch_cluster_pkg::*;
+`endif
 
   typedef axi_narrow_in_addr_t addr_t;
 
   ///////////////
   //  FlooNoC  //
   ///////////////
+
+  // Router
+  localparam int unsigned RouterInFifoDepth = 32;
+  localparam int unsigned RouterOutFifoDepth = 32;
 
   typedef struct packed {
     int unsigned x;
@@ -207,12 +215,17 @@ package picobello_pkg;
     return dummy_idx;
   endfunction
 
+`ifdef TARGET_DSE
+  // The topologies of the DSE flow have no empty columns
+  localparam dummy_idx_t DummyIdx = get_dummy_idx(MeshMap, MeshDim.x, MeshDim.y);
+`else
   // localparam dummy_idx_t DummyIdx = get_dummy_idx(MeshMap, MeshDim.x, MeshDim.y);
   localparam dummy_idx_t DummyIdx = '{'{x: 9, y: 2, port_id: 1}, '{x: 9, y: 1, port_id: 0}};
   localparam dummy_idx_t DummyPhysicalIdx = '{
       '{x: 6, y: 2, port_id: 1},
       '{x: 6, y: 1, port_id: 0}
   };
+`endif
 
 
   // Whether the connection is a tie-off or a valid neighbor
@@ -322,6 +335,16 @@ package picobello_pkg;
 
   localparam bit UseHWPE = 1'b1;
 
+  // L1 memory size of every cluster tile
+  localparam int unsigned ClusterTileSize = ep_addr_size(ClusterX0Y0SamIdx);
+
+  // NoC interface configuration
+  localparam chimney_cfg_t ChimneyClusterCfg = floo_pkg::ChimneyDefaultCfg;
+
+  // Atomic support
+  localparam bit          ClusterAtopSupport   = 1'b1;
+  localparam int unsigned ClusterMaxAtomicTxns = 3;
+
   ////////////////
   //  Mem Tile  //
   ////////////////
@@ -351,6 +374,38 @@ package picobello_pkg;
   localparam int unsigned SramBankSelOffset = SramByteOffsetWidth;
   localparam int unsigned SramAddrWidthOffset = SramBankSelOffset + SramBankSelWidth;
   localparam int unsigned SramMacroSelOffset = SramAddrWidthOffset + SramAddrWidth;
+
+  // NI configuration
+  localparam chimney_cfg_t ChimneyL2Cfg = '{
+    EnSbrPort: 1'b1, // Further customized within memory tile
+    EnMgrPort: 1'b1, // Further customized within memory tile
+    MaxTxns: 32, // Max outstanding transactions handled by meta buffer
+    MaxUniqueIds: 1, // Max unique non-atomic IDs handled by meta buffer (1 with atomics)
+    MaxTxnsPerId: 4, // Used by RoB
+    BRoBType: NoRoB,
+    BRoBSize: 0,
+    RRoBType: NoRoB,
+    RRoBSize: 0,
+    CutAx: 1'b0,
+    CutRsp: 1'b0
+  };
+
+  // AXI delay parameters
+  localparam int unsigned MemRttInputExpected = 0; // [Ck] AW, W, AR channels
+  localparam int unsigned MemRttOutputExpected = 0; // [Ck] R, B channels
+  localparam int unsigned MemRttBase = 4; // [Ck] Baseline memory round-trip time (calculated @NI)
+  localparam int unsigned MemDelayOverhead = 0; // [Ck] AXI delay overhead.
+  localparam int unsigned MemDelayInput = (MemRttInputExpected > MemRttBase + MemDelayOverhead) ? (MemRttInputExpected - MemRttBase - MemDelayOverhead) : 0; // [Ck] AW, W, AR channels
+  localparam int unsigned MemDelayOutput = (MemRttOutputExpected > MemRttBase + MemDelayOverhead) ? (MemRttOutputExpected - MemRttBase - MemDelayOverhead) : 0; // [Ck] R, B channels
+
+  // AXI flattening
+
+  // Max number of outstanding transactions
+  // This should be larger than round-trip latency from converter to SRAM (approx 2Ck)
+  localparam int unsigned ObiMaxTxns = (MemRttInputExpected > 32) ? MemRttInputExpected : 32;
+
+`ifndef TARGET_DSE
+  // The topologies of the DSE flow have no top-level SPM tiles
 
   ////////////////////////
   //  SPM Narrow Tiles  //
@@ -414,6 +469,115 @@ package picobello_pkg;
   localparam int unsigned SpmWideBankSelOffset = SpmWideByteOffsetWidth;
   localparam int unsigned SpmWideAddrWidthOffset = SpmWideBankSelOffset + SpmWideBankSelWidth;
   localparam int unsigned SpmWideMacroSelOffset = SpmWideAddrWidthOffset + SpmWideAddrWidth;
+`endif
 
+  /////////////////////
+  //  External host  //
+  /////////////////////
+
+  // AXI4 narrow configuration of the external host port (see `ext_narrow_tile`)
+  localparam axi_cfg_t AxiCfgHost = '{
+    AddrWidth: floo_picobello_noc_pkg::AxiCfgN.AddrWidth,
+    DataWidth: floo_picobello_noc_pkg::AxiCfgN.DataWidth,
+    UserWidth: floo_picobello_noc_pkg::AxiCfgN.UserWidth,
+    InIdWidth: floo_picobello_noc_pkg::AxiCfgN.InIdWidth,
+    OutIdWidth: floo_picobello_noc_pkg::AxiCfgN.OutIdWidth
+  };
+  typedef logic [AxiCfgHost.AddrWidth-1:0] axi_host_addr_t;
+  typedef logic [AxiCfgHost.DataWidth-1:0] axi_host_data_t;
+  typedef logic [AxiCfgHost.DataWidth/8-1:0] axi_host_strb_t;
+  typedef logic [AxiCfgHost.OutIdWidth-1:0] axi_host_id_t;
+  typedef logic [AxiCfgHost.UserWidth-1:0] axi_host_user_t;
+  `AXI_TYPEDEF_ALL_CT(axi_host, axi_host_req_t, axi_host_rsp_t, axi_host_addr_t,
+                      axi_host_id_t, axi_host_data_t, axi_host_strb_t,
+                      axi_host_user_t)
+
+  //////////////////////////////
+  //  Traffic Generator Tile  //
+  //////////////////////////////
+
+  // Number of cores per tile
+  localparam int unsigned NumCores = 1; // cores per cluster tile
+
+  // Number of NoC planes (narrow, wide)
+  localparam int unsigned NumNoCPlanes = 2;
+
+  // Indices of NoC planes
+  localparam int unsigned IdxNoCPlaneWide = 0;
+  localparam int unsigned IdxNoCPlaneNarrow = 1;
+
+  // Total number of DMA cores per tile
+  localparam int unsigned NumCoresTotal = NumCores * NumNoCPlanes;
+
+  // AXI4 narrow configuration for RT traffic (Traffic generator => MUX)
+  localparam axi_cfg_t AxiCfgNTrafficGen = '{
+    AddrWidth: floo_picobello_noc_pkg::AxiCfgN.AddrWidth,
+    DataWidth: floo_picobello_noc_pkg::AxiCfgN.DataWidth,
+    UserWidth: floo_picobello_noc_pkg::AxiCfgN.UserWidth,
+    InIdWidth: floo_picobello_noc_pkg::AxiCfgN.InIdWidth - $clog2(NumCores),
+    OutIdWidth: floo_picobello_noc_pkg::AxiCfgN.InIdWidth - $clog2(NumCores)
+  };
+
+  typedef logic [AxiCfgNTrafficGen.AddrWidth-1:0] axi_narrow_tg_addr_t;
+  typedef logic [AxiCfgNTrafficGen.DataWidth-1:0] axi_narrow_tg_data_t;
+  typedef logic [AxiCfgNTrafficGen.DataWidth/8-1:0] axi_narrow_tg_strb_t;
+  typedef logic [AxiCfgNTrafficGen.OutIdWidth-1:0] axi_narrow_tg_id_t;
+  typedef logic [AxiCfgNTrafficGen.UserWidth-1:0] axi_narrow_tg_user_t;
+  `AXI_TYPEDEF_ALL_CT(axi_narrow_tg, axi_narrow_tg_req_t, axi_narrow_tg_rsp_t,
+                      axi_narrow_tg_addr_t, axi_narrow_tg_id_t, axi_narrow_tg_data_t,
+                      axi_narrow_tg_strb_t, axi_narrow_tg_user_t)
+
+  // AXI4 wide configuration for RT traffic (Traffic generator => AXI-Realm => MUX)
+  localparam axi_cfg_t AxiCfgWTrafficGen = '{
+    AddrWidth: floo_picobello_noc_pkg::AxiCfgW.AddrWidth,
+    DataWidth: floo_picobello_noc_pkg::AxiCfgW.DataWidth,
+    UserWidth: floo_picobello_noc_pkg::AxiCfgW.UserWidth,
+    InIdWidth: floo_picobello_noc_pkg::AxiCfgW.InIdWidth - $clog2(NumCores),
+    OutIdWidth: floo_picobello_noc_pkg::AxiCfgW.InIdWidth - $clog2(NumCores)
+  };
+
+  typedef logic [AxiCfgWTrafficGen.AddrWidth-1:0] axi_wide_tg_addr_t;
+  typedef logic [AxiCfgWTrafficGen.DataWidth-1:0] axi_wide_tg_data_t;
+  typedef logic [AxiCfgWTrafficGen.DataWidth/8-1:0] axi_wide_tg_strb_t;
+  typedef logic [AxiCfgWTrafficGen.OutIdWidth-1:0] axi_wide_tg_id_t;
+  typedef logic [AxiCfgWTrafficGen.UserWidth-1:0] axi_wide_tg_user_t;
+  `AXI_TYPEDEF_ALL_CT(axi_wide_tg, axi_wide_tg_req_t, axi_wide_tg_rsp_t,
+                      axi_wide_tg_addr_t, axi_wide_tg_id_t, axi_wide_tg_data_t,
+                      axi_wide_tg_strb_t, axi_wide_tg_user_t)
+
+  /////////////////
+  //  AXI-Realm  //
+  /////////////////
+
+  // Number of masters
+  localparam int unsigned NumManagers     = NumCores;
+  // Number of slaves
+  localparam int unsigned NumSubordinates = 32'd1;
+  // Number of regions per master
+  localparam int unsigned NumRegions      = 32'd1;
+  // Max burst length
+  localparam int unsigned MaxBurstLength  = 32'd256;
+  // Number of outstanding transactions
+  localparam int unsigned NumPending      = MaxBurstLength;
+  // Write buffer depth
+  localparam int unsigned WBufferDepth    = MaxBurstLength;
+  // QoS parameters
+  localparam int unsigned PeriodWidth     = 32'd32;
+  localparam int unsigned BudgetWidth     = 32'd32;
+
+  // RT ID
+  localparam int unsigned AxiSlvIdWidth = (NumManagers == 32'd1 & NumSubordinates == 32'd1) ?
+                                            AxiCfgW.OutIdWidth :
+                                            AxiCfgW.OutIdWidth + cf_math_pkg::idx_width(NumManagers);
+
+  typedef logic [AxiSlvIdWidth-1 :0] slv_id_t;
+
+  // Configuration register bus (AXI4 narrow => 32-bit registers).
+  // Used by the AXI-Realm register files and by the traffic generator registers.
+  localparam int unsigned AxiRtCfgDataWidth = 32'd32;
+  typedef logic [floo_picobello_noc_pkg::AxiCfgN.AddrWidth-1:0] axi_rt_cfg_addr_t;
+  typedef logic [AxiRtCfgDataWidth-1:0] axi_rt_cfg_data_t;
+  typedef logic [AxiRtCfgDataWidth/8-1:0] axi_rt_cfg_strb_t;
+  `REG_BUS_TYPEDEF_ALL(axi_rt_cfg, axi_rt_cfg_addr_t, axi_rt_cfg_data_t, axi_rt_cfg_strb_t)
 
 endpackage
