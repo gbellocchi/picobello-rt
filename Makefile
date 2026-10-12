@@ -8,7 +8,18 @@ PB_ROOT ?= $(shell pwd)
 PB_GEN_DIR = $(PB_ROOT)/.generated
 BENDER_ROOT ?= $(PB_ROOT)/.bender
 
+# Testbench, which selects the simulated design:
+# - `tb_picobello_top`: full SoC, with Cheshire and the Snitch clusters
+# - `tb_picobello_dse`: design-space exploration (DSE), with an external host and traffic
+#   generators. `FLOO_CFG=cfg/rt_<name>.yml` selects the scenario.
+TB_DUT ?= tb_picobello_top
+
 # Configuration files
+ifeq ($(TB_DUT),tb_picobello_dse)
+FLOO_CFG  ?= $(PB_ROOT)/cfg/rt_intra_flow_1h_endpoint.yml
+# Keep the generated files apart from those of the full SoC (`sw.mk` sets this variable again)
+override PB_GEN_DIR = $(PB_ROOT)/.generated/dse
+endif
 FLOO_CFG  ?= $(PB_ROOT)/cfg/picobello_noc.yml
 SN_CFG	  ?= $(PB_ROOT)/cfg/snitch_cluster.json
 PLIC_CFG  ?= $(PB_ROOT)/cfg/rv_plic.cfg.hjson
@@ -38,7 +49,13 @@ BENDER_LOCK = $(PB_ROOT)/Bender.lock
 # Bender flags #
 ################
 
-COMMON_TARGS += -t rtl -t cva6 -t cv64a6_imafdchsclic_sv39_wb -t snitch_cluster -t pb_gen_rtl
+COMMON_TARGS += -t rtl -t cva6 -t cv64a6_imafdchsclic_sv39_wb
+ifeq ($(TB_DUT),tb_picobello_dse)
+COMMON_TARGS += -t dse
+SIM_TARGS += -t floo_test
+else
+COMMON_TARGS += -t snitch_cluster -t pb_gen_rtl
+endif
 SIM_TARGS += -t simulation -t test -t idma_test
 FPGA_TARGS += -t xilinx -t fpga -t tech_cells_generic_include_xilinx_xpm -t scm_use_fpga_scm
 
@@ -92,6 +109,10 @@ pb-addrmap: $(PB_GEN_DIR)/pb_addrmap.h $(PB_GEN_DIR)/pb_addrmap.svh
 # Cheshire #
 ############
 
+# AXI-REALM register file for the SoC tiles. Cheshire does not use AXI-REALM.
+AXIRT_NUM_MGRS = 1
+AXIRT_NUM_SUBS = 16
+
 CLINTCORES ?= 17
 include $(CHS_ROOT)/cheshire.mk
 
@@ -140,6 +161,18 @@ $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv: $(FLOO_CFG)
 floo-clean:
 	rm -f $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv
 	rm -f $(PB_GEN_DIR)/picobello_addrmap.rdl
+
+###########################
+# Floo DMA test registers #
+###########################
+
+FLOO_DMA_REGS ?= $(PB_ROOT)/target/sim/src/floo_dma_regs
+REGTOOL       ?= $(shell $(BENDER) path register_interface)/vendor/lowrisc_opentitan/util/regtool.py
+
+.PHONY: floo_dma_regs
+
+floo_dma_regs: $(FLOO_DMA_REGS)/floo_dma.hjson $(REGTOOL)
+	$(REGTOOL) -r -t $(FLOO_DMA_REGS) $<
 
 ###################
 # Physical Design #
@@ -198,7 +231,6 @@ include $(PB_ROOT)/sw/sw.mk
 # Simulation #
 ##############
 
-TB_DUT = tb_picobello_top
 SIM_DIR = $(PB_ROOT)
 
 include $(PB_ROOT)/target/sim/vsim/vsim.mk
@@ -269,6 +301,13 @@ help:
 	@echo -e "${Green}vsim-run             ${Black}Run QuestaSim simulation in GUI mode w/o optimization."
 	@echo -e "${Green}vsim-run-batch       ${Black}Run QuestaSim simulation in batch mode w/ optimization."
 	@echo -e "${Green}vsim-clean           ${Black}Clean QuestaSim simulation files."
+	@echo -e ""
+	@echo -e "Design-space exploration (add TB_DUT=tb_picobello_dse, select the scenario with FLOO_CFG=cfg/rt_<name>.yml):"
+	@echo -e "${Green}vsim-*               ${Black}Same targets as above."
+	@echo -e "${Green}vsim-run-batch-waves ${Black}Run in batch mode and dump WLF and VCD waves."
+	@echo -e "${Green}vsim-view-wlf        ${Black}Open the WLF waves in QuestaSim."
+	@echo -e "${Green}vsim-view-vcd        ${Black}Open the VCD waves in Surfer."
+	@echo -e "${Green}floo_dma_regs        ${Black}Regenerate the registers of the traffic generators."
 	@echo -e ""
 	@echo -e "FPGA targets:"
 	@echo -e "${Green}fpga-all             ${Black}Generate, package and build the FPGA design with Vivado."
