@@ -102,7 +102,7 @@ sources:
     files:
       # Level 0
       - target/sim/src/axi_bw_monitor.sv
-      - target/sim/src/dpi_picobello_rt_toolkit.sv
+      - target/sim/src/dpi/dpi_dse.sv
       - target/sim/src/floo_dma_regs/floo_dma_reg_pkg.sv
       - target/sim/src/sim_picobello_pkg.sv
       # Level 1
