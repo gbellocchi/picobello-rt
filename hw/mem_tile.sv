@@ -224,7 +224,6 @@ module mem_tile
   ) i_axi_delay (
     .clk_i        (tile_clk),
     .rst_ni       (tile_rst_n),
-    .test_enable_i(test_enable_i),
     .axi_req_i    (axi_req_join),
     .axi_rsp_o    (axi_rsp_join),
     .axi_req_o    (axi_req_delay),

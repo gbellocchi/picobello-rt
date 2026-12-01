@@ -6,11 +6,6 @@
 
 package floo_dma_reg_pkg;
 
-  // Param list
-  parameter int NumMrg = 16;
-  parameter int NumSub = 2;
-  parameter int NumReg = 32;
-
   // Address widths within the block
   parameter int BlockAw = 3;
 

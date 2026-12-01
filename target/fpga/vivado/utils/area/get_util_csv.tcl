@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Author: Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
-#
 
 # Get utilization report from Vivado as string
 set reportLines [split [report_utilization -hierarchical -return_string -hierarchical_depth 20] "\n"]
