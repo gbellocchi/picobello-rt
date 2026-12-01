@@ -119,7 +119,7 @@ vsim-run:
 	cd $(VSIM_RUN) && $(VSIM) $(VSIM_FLAGS) $(VSIM_FLAGS_GUI) $(TB_DUT) -do "$(VSIM_WAVES_CMD) $(VSIM_COMMON_CMD)" &>/dev/null
 
 vsim-run-batch:
-	cd $(VSIM_RUN) && $(VSIM) -c $(VSIM_FLAGS) $(TB_DUT) -do "$(VSIM_COMMON_CMD) quit"
+	cd $(VSIM_RUN) && $(VSIM) -c $(VSIM_FLAGS) $(TB_DUT) -do "run -a; quit"
 
 vsim-run-batch-waves:
 	cd $(VSIM_RUN) && $(VSIM) -c $(VSIM_FLAGS) $(TB_DUT) -wlf $(VSIM_WLF_NAME) -do "$(VCD_COMMON_CMD) $(VSIM_COMMON_CMD) quit"
