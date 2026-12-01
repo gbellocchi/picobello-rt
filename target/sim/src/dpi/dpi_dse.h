@@ -25,8 +25,6 @@ extern "C" {
     // dma control
     void dpi_dse_dma_start(int cl_id, int noc_plane_id, int value);
     int dpi_dse_dma_get_idle(int cl_id, int noc_plane_id);
-    // axi-realm control
-    void dpi_dse_realm_set_fragm_len(int cl_id, int value);
 }
 
 #endif // DPI_DSE_H_

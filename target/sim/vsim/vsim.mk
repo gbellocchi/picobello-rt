@@ -9,8 +9,8 @@ VSIM ?= vsim
 VSIM_SRC = $(PB_ROOT)/target/sim/src
 VSIM_DIR = $(PB_ROOT)/target/sim/vsim
 
-VSIM_RUN = $(VSIM_DIR)/runs/$(VSIM_NAME)
 VSIM_NAME ?= $(basename $(notdir $(FLOO_CFG)))
+VSIM_RUN = $(VSIM_DIR)/runs/$(VSIM_NAME)
 
 VSIM_WORK = $(VSIM_RUN)/work
 VSIM_LOG = $(VSIM_RUN)/log
@@ -63,15 +63,12 @@ TRAFFIC_TB = import_traffic_cfg
 TRAFFIC_CFG_NAME ?= $(basename $(notdir $(FLOO_CFG)))
 TRAFFIC_CFG = $(VSIM_SRC)/traffic/$(TRAFFIC_CFG_NAME).yml
 
-WIDE_BURST_NUM = 1
-WIDE_BURST_LENGTH = 256
-NARROW_BURST_NUM = 0
-NARROW_BURST_LENGTH = 1
-
-JOB_NAME=traffic
-JOB_DIR=$(dir $(TRAFFIC_CFG))
+JOB_NAME = traffic
+JOB_DIR = $(dir $(TRAFFIC_CFG))
 $(eval $(call add_vsim_flag,JOB_NAME))
 $(eval $(call add_vsim_flag,JOB_DIR))
+
+.PHONY: vsim-jobs-create vsim-jobs-clean
 
 vsim-jobs-create: $(TRAFFIC_CFG) $(TRAFFIC_GEN)
 	@mkdir -p $(dir $(TRAFFIC_CFG))
@@ -88,26 +85,19 @@ vsim-jobs-clean:
 # RTL simulation #
 ##################
 
-.PHONY: vsim-clean vsim-compile vsim-run-create vsim-run vsim-run-batch vsim-view-wlf
+.PHONY: vsim-clean vsim-compile vsim-run-create vsim-run vsim-run-batch vsim-run-batch-waves
+.PHONY: vsim-view-wlf vsim-view-vcd
 
 vsim-clean:
 	rm -rf $(VSIM_RUN)
 
-vsim-compile: $(VSIM_RUN)/compile.tcl $(PB_HW_ALL) 
+vsim-compile: $(VSIM_RUN)/compile.tcl $(PB_HW_ALL)
 	cd $(VSIM_RUN) && $(VSIM) -c $(VSIM_FLAGS) -do "source $<; quit"
 
+# Create the run directory of the scenario (select another one with VSIM_NAME)
 vsim-run-create:
-	@if [ -d "$(VSIM_RUN)" ]; then \
-		echo "Run directory already exists: $(VSIM_RUN)"; \
-		read -e -p "Enter a new run name: " NEW_RUN_NAME; \
-		NEW_VSIM_RUN=$(VSIM_DIR)/runs/$$NEW_RUN_NAME; \
-		NEW_VSIM_LOG=$(NEW_VSIM_RUN)/log; \
-		echo "Creating new run directory: $$NEW_VSIM_RUN"; \
-		mkdir -p $$NEW_VSIM_LOG; \
-	else \
-		mkdir -p $(VSIM_LOG); \
-	fi
-	
+	@mkdir -p $(VSIM_LOG)
+
 $(VSIM_RUN)/compile.tcl: vsim-run-create $(BENDER_YML) $(BENDER_LOCK)
 	$(BENDER) script vsim --compilation-mode common $(COMMON_TARGS) $(SIM_TARGS) --vlog-arg="$(VLOG_ARGS)"> $@
 	echo 'vlog -work $(VSIM_WORK) "$(realpath $(CHS_ROOT))/target/sim/src/elfloader.cpp" -ccflags "-std=c++11"' >> $@

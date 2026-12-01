@@ -4,11 +4,13 @@
 //
 // Author: Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
-`include "common_cells/registers.svh"
 `include "axi/assign.svh"
-`include "axi/typedef.svh"
 
-// Force AXI IDs to a hardwired value, thus flattening the ID space. This behavior is not compliant with the AXI specification. However, it can be used to easily simulate the behavior of AXI subordinates (e.g., memories) not capable of processing multiple oustanding transactions with different AXI IDs. Indeed, by flattening the ID space, the subordinate IP would perceive each outstanding transaction as having the same AXI ID.
+// Force AXI IDs to a hardwired value, thus flattening the ID space. This behavior is not
+// compliant with the AXI specification. However, it can be used to easily simulate the behavior
+// of AXI subordinates (e.g., memories) not capable of processing multiple outstanding
+// transactions with different AXI IDs. Indeed, by flattening the ID space, the subordinate IP
+// perceives each outstanding transaction as having the same AXI ID.
 module axi_id_flattening #(
     /// AXI ID flattening
     parameter bit          AxiReadFlattenEnable  = 1'b1,
@@ -17,14 +19,8 @@ module axi_id_flattening #(
     parameter int unsigned AxiWriteIdValue       = '0,
     /// Maximum number of non-atomic outstanding requests
     parameter int          MaxTxns               = 32'd0,
-    /// AXI Address Width
-    parameter int unsigned AxiAddrWidth          = 0,
-    /// AXI Data Width
-    parameter int unsigned AxiDataWidth          = 0,
     /// AXI ID Width
     parameter int unsigned AxiIdWidth            = 0,
-    /// AXI User Width
-    parameter int unsigned AxiUserWidth          = 0,
     /// AXI in request channel
     parameter type         axi_in_req_t          = logic,
     /// AXI in response channel
@@ -32,13 +28,7 @@ module axi_id_flattening #(
     /// AXI out request channel
     parameter type         axi_out_req_t         = logic,
     /// AXI out response channel
-    parameter type         axi_out_rsp_t         = logic,
-    /// AXI AR channel
-    parameter type         axi_ar_chan_t         = logic,
-    /// AXI AW channel
-    parameter type         axi_aw_chan_t         = logic,
-    /// AXI W channel
-    parameter type         axi_w_chan_t          = logic
+    parameter type         axi_out_rsp_t         = logic
 ) (
     input  logic         clk_i,
     input  logic         rst_ni,

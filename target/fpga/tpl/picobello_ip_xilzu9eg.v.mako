@@ -10,68 +10,68 @@ module picobello_ip (
   ${axi_ports('slv', False, aw_ps2pl, dw, iw_ps2pl, uw_ps2pl)}
 );
 
-  ${logic(iw)} slv_aw_id;     
-  ${logic(iw)} slv_b_id;                   
-  ${logic(iw)} slv_ar_id;        
+  ${logic(iw)} slv_aw_id;
+  ${logic(iw)} slv_b_id;
+  ${logic(iw)} slv_ar_id;
   ${logic(iw)} slv_r_id;
-  
-  ${logic(aw)} slv_aw_addr;                               
-  ${logic(aw)} slv_ar_addr;     
 
-  ${logic(8)} slv_aw_len;                                
+  ${logic(aw)} slv_aw_addr;
+  ${logic(aw)} slv_ar_addr;
+
+  ${logic(8)} slv_aw_len;
   ${logic(8)} slv_ar_len;
 
-  ${logic(3)} slv_aw_size;     
+  ${logic(3)} slv_aw_size;
   ${logic(3)} slv_ar_size;
 
-  ${logic(2)} slv_aw_burst;    
+  ${logic(2)} slv_aw_burst;
   ${logic(2)} slv_ar_burst;
 
-  ${logic(1)} slv_aw_lock;     
+  ${logic(1)} slv_aw_lock;
   ${logic(1)} slv_ar_lock;
-  
-  ${logic(4)} slv_aw_cache;    
+
+  ${logic(4)} slv_aw_cache;
   ${logic(4)} slv_ar_cache;
-  
-  ${logic(3)} slv_aw_prot;     
+
+  ${logic(3)} slv_aw_prot;
   ${logic(3)} slv_ar_prot;
-  
-  ${logic(4)} slv_aw_qos;      
+
+  ${logic(4)} slv_aw_qos;
   ${logic(4)} slv_ar_qos;
 
-  ${logic(4)} slv_aw_region;   
+  ${logic(4)} slv_aw_region;
   ${logic(4)} slv_ar_region;
-  
+
   ${logic(6)} slv_aw_atop;
-  
-  ${logic(uw)} slv_aw_user;   
-  ${logic(uw)} slv_b_user;   
-  ${logic(uw)} slv_w_user;   
-  ${logic(uw)} slv_ar_user;      
+
+  ${logic(uw)} slv_aw_user;
+  ${logic(uw)} slv_b_user;
+  ${logic(uw)} slv_w_user;
+  ${logic(uw)} slv_ar_user;
   ${logic(uw)} slv_r_user;
-           
-  ${logic(1)} slv_aw_valid;  
-  ${logic(1)} slv_b_valid;  
-  ${logic(1)} slv_w_valid;  
-  ${logic(1)} slv_ar_valid;     
+
+  ${logic(1)} slv_aw_valid;
+  ${logic(1)} slv_b_valid;
+  ${logic(1)} slv_w_valid;
+  ${logic(1)} slv_ar_valid;
   ${logic(1)} slv_r_valid;
-  ${logic(1)} slv_aw_ready;  
-  ${logic(1)} slv_b_ready;  
-  ${logic(1)} slv_w_ready;  
-  ${logic(1)} slv_ar_ready;     
+  ${logic(1)} slv_aw_ready;
+  ${logic(1)} slv_b_ready;
+  ${logic(1)} slv_w_ready;
+  ${logic(1)} slv_ar_ready;
   ${logic(1)} slv_r_ready;
-    
-  ${logic(dw)} slv_w_data;        
+
+  ${logic(dw)} slv_w_data;
   ${logic(dw)} slv_r_data;
-     
+
   ${logic(dw/8)} slv_w_strb;
-    
-  ${logic(2)} slv_b_resp;         
+
+  ${logic(2)} slv_b_resp;
   ${logic(2)} slv_r_resp;
-  
-  ${logic(1)} slv_w_last;        
+
+  ${logic(1)} slv_w_last;
   ${logic(1)} slv_r_last;
- 
+
   axi_iw_converter_flat #(
     .AXI_SLV_PORT_ID_WIDTH        (${iw_ps2pl}),
     .AXI_MST_PORT_ID_WIDTH        (${iw}),
@@ -179,10 +179,10 @@ module picobello_ip (
     .mst_r_valid_i    (slv_r_valid),
     .mst_r_ready_o    (slv_r_ready)
   );
-  
+
   fpga_picobello_top_wrapper i_picobello_top_wrapper (
     .clk_i                    (clk_i),
-    .rst_ni                   (rst_ni), 
+    .rst_ni                   (rst_ni),
     .axi_host_in_aw_id_i      (slv_aw_id),
     .axi_host_in_aw_addr_i    (slv_aw_addr),
     .axi_host_in_aw_len_i     (slv_aw_len),

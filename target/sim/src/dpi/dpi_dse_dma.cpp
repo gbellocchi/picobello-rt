@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: SHL-0.51
 //
 // Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
- 
+
 #include "dpi_dse.h"
 
 /////////////////
@@ -11,7 +11,7 @@
 /////////////////
 
 // VPI implementation to force the DMA start bit (control register file)
-extern "C" void dpi_dse_dma_start(int cl_id, int noc_plane_id, int value) 
+extern "C" void dpi_dse_dma_start(int cl_id, int noc_plane_id, int value)
 {
   // Simulator signal path
   char vsim_path_base[512];
@@ -22,15 +22,15 @@ extern "C" void dpi_dse_dma_start(int cl_id, int noc_plane_id, int value)
 
   // Construct base path
   snprintf(
-    vsim_path_base, sizeof(vsim_path_base), 
-    "tb_picobello_dse.dut.gen_clusters[%d].i_traffic_gen_tile.%s", 
+    vsim_path_base, sizeof(vsim_path_base),
+    "tb_picobello_dse.dut.gen_clusters[%d].i_traffic_gen_tile.%s",
     cl_id, tg_instance
   );
 
   // Construct target signal path to start
   snprintf(
-    vsim_path, sizeof(vsim_path), 
-    "%s.i_reg_top_ctrl.reg2hw.start.q", 
+    vsim_path, sizeof(vsim_path),
+    "%s.i_reg_top_ctrl.reg2hw.start.q",
     vsim_path_base
   );
 
@@ -48,7 +48,7 @@ extern "C" void dpi_dse_dma_start(int cl_id, int noc_plane_id, int value)
 }
 
 // VPI implementation to read the DMA done flag (control register file)
-extern "C" int dpi_dse_dma_get_idle(int cl_id, int noc_plane_id) 
+extern "C" int dpi_dse_dma_get_idle(int cl_id, int noc_plane_id)
 {
   // Simulator signal path
   char vsim_path_base[512];
@@ -59,15 +59,15 @@ extern "C" int dpi_dse_dma_get_idle(int cl_id, int noc_plane_id)
 
   // Construct base path
   snprintf(
-    vsim_path_base, sizeof(vsim_path_base), 
-    "tb_picobello_dse.dut.gen_clusters[%d].i_traffic_gen_tile.%s", 
+    vsim_path_base, sizeof(vsim_path_base),
+    "tb_picobello_dse.dut.gen_clusters[%d].i_traffic_gen_tile.%s",
     cl_id, tg_instance
   );
 
-  // Construct signal path to the signal
+  // Construct target signal path to done
   snprintf(
-    vsim_path, sizeof(vsim_path), 
-    "%s.i_reg_top_ctrl.hw2reg.done.d", 
+    vsim_path, sizeof(vsim_path),
+    "%s.i_reg_top_ctrl.hw2reg.done.d",
     vsim_path_base
   );
 
@@ -79,6 +79,6 @@ extern "C" int dpi_dse_dma_get_idle(int cl_id, int noc_plane_id)
   s_vpi_value vpi_val;
   vpi_val.format = vpiScalarVal;
   vpi_get_value(vpi_handle, &vpi_val);
-  
+
   return (vpi_val.value.scalar == vpi1) ? 1 : 0;
 }

@@ -79,17 +79,13 @@ package sim_picobello_pkg;
     // SoC parameters
     int unsigned n_cl_critical; // Number of critical task clusters
     int unsigned n_cl_interf; // Number of interferer clusters
-    int unsigned n_acc_cl; // Number of accelerators per cluster
-    int unsigned n_clx_mem; // Number of clusters per memory tile
     // NoC parameters
     int unsigned router_fifo_in_depth; // Router input FIFO depth
     int unsigned router_fifo_out_depth; // Router output FIFO depth
-    int unsigned ni_max_oustanding_txns; // Network interface max outstanding transactions
+    int unsigned ni_max_outstanding_txns; // Network interface max outstanding transactions
     int unsigned ni_max_unique_ids; // Network interface max unique IDs
-    // Traffic parameters
-    int unsigned burst_length; // Burst length
     // Results
-    int unsigned t_exec_time_ck[$]; // Execution time [clock cycles]
+    int unsigned t_exec_time_ck[3]; // Execution time [clock cycles]: total, critical, interferer
   } experimental_stats_t;
 
   ///////////
@@ -103,8 +99,6 @@ package sim_picobello_pkg;
     logic        reset_count_i; // [Input] Counter reset control
     logic        enable_count_i; // [Input] Counter enable control - to increase the counter value
     logic [31:0] compare_value_i; // [Input] Comparator value - to compare with the counter value
-    // logic [32-1:0] counter_value_o; // [Output] Counter value
-    // logic          target_reached_o; // [Output] Comparator value flag
   } timer_cfg_t;
 
   // Timer value
@@ -161,17 +155,15 @@ package sim_picobello_pkg;
   } bw_monitor_stats_t;
 
   ///////////////
-  // AXI-Realm //
+  // AXI-REALM //
   ///////////////
 
-  // AXI-Realm configuration struct
+  // AXI-REALM configuration struct
   typedef struct packed {
     // Register file base address
     picobello_pkg::axi_host_addr_t regfile_addr_base;
     // Manager ID
     int mgr_id;
-    // Manager address space dimension
-    picobello_pkg::axi_host_addr_t mgr_addr_space_dim;
     // Subordinate address region ID
     int sbr_addr_reg_id;
     // Configuration registers

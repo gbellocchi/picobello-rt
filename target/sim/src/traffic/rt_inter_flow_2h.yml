@@ -4,8 +4,6 @@
 #
 # Author: Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
-# Note: 32 bursts of 256 beats with 1 DMA is equivalent to moving 128kB of data, which is a reasonable amount for the amount of L1 memory that is typically available in a cluster.
-
 traffic_flows:
   - name: "interferer" # not used
     initiator: [0, 0]
@@ -99,7 +97,7 @@ traffic_flows:
     wide_burst:
       number: 32
       length: 256
-      
+
   - name: "interferer"
     initiator: [0, 3]
     endpoint: [1, 3]

@@ -4,18 +4,12 @@
 //
 // Author: Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
-`include "common_cells/registers.svh"
-`include "axi/assign.svh"
-`include "axi/typedef.svh"
-
+// Delay an AXI channel by a chain of spill registers.
 module axi_shift #(
     /// Delay value to model memory access cost (in clock cycles)
     parameter int unsigned DelayInput = 0,  // Ck
     /// AXI channel type
-    parameter type axi_chan_t = logic,
-    parameter bit ChTypeAr = 1'b0,
-    parameter bit ChTypeAw = 1'b0,
-    parameter bit ChTypeW = 1'b0
+    parameter type axi_chan_t = logic
 ) (
     input logic clk_i,
     input logic rst_ni,
@@ -80,16 +74,11 @@ module axi_delay #(
 ) (
     input logic clk_i,
     input logic rst_ni,
-    input logic test_enable_i,
     input axi_in_req_t axi_req_i,
     output axi_in_rsp_t axi_rsp_o,
     output axi_out_req_t axi_req_o,
     input axi_out_rsp_t axi_rsp_i
 );
-
-  // Local AXI4 signals
-  axi_out_req_t axi_req_delay;
-  axi_out_rsp_t axi_rsp_delay;
 
   ////////////////
   // AR channel //
@@ -99,10 +88,7 @@ module axi_delay #(
     // Apply delay to AR channel
     axi_shift #(
         .DelayInput(DelayInput),
-        .axi_chan_t(axi_ar_chan_t),
-        .ChTypeAr(1'b1),
-        .ChTypeAw(1'b0),
-        .ChTypeW(1'b0)
+        .axi_chan_t(axi_ar_chan_t)
     ) i_axi_shift_ar (
         .clk_i      (clk_i),
         .rst_ni     (rst_ni),
@@ -128,10 +114,7 @@ module axi_delay #(
     // Apply delay to AW channel
     axi_shift #(
         .DelayInput(DelayInput),
-        .axi_chan_t(axi_aw_chan_t),
-        .ChTypeAr(1'b0),
-        .ChTypeAw(1'b1),
-        .ChTypeW(1'b0)
+        .axi_chan_t(axi_aw_chan_t)
     ) i_axi_shift_aw (
         .clk_i      (clk_i),
         .rst_ni     (rst_ni),
@@ -157,10 +140,7 @@ module axi_delay #(
     // Apply delay to W channel
     axi_shift #(
         .DelayInput(DelayInput),
-        .axi_chan_t(axi_w_chan_t),
-        .ChTypeAr(1'b0),
-        .ChTypeAw(1'b0),
-        .ChTypeW(1'b1)
+        .axi_chan_t(axi_w_chan_t)
     ) i_axi_shift_w (
         .clk_i      (clk_i),
         .rst_ni     (rst_ni),

@@ -8,8 +8,8 @@
 # Variables #
 # ========= #
 
-# Following variables are set global for other sub-scripts to access 
-# them as source command does allow for additional arguments to be passed
+# The following variables are global so that the sourced sub-scripts can access them,
+# as the source command does not allow passing additional arguments
 
 # Vivado build location
 set VIVADO_BUILD [lindex $argv 0]
@@ -53,10 +53,10 @@ set ::design_run_name "synth_1"
 set ::design_run_status [get_property STATUS [get_runs $design_run_name]]
 set ::design_run_progress [get_property PROGRESS [get_runs $design_run_name]]
 
-# Open runlist 
+# Get run list
 set runlist [get_runs $design_run_type*]
 
-# Check if run exist
+# Check if run exists
 if {[regexp -- $design_run_name $runlist]} {
 
     # Check if run has completed
@@ -83,10 +83,10 @@ set ::design_run_name "impl_1"
 set ::design_run_status [get_property STATUS [get_runs $design_run_name]]
 set ::design_run_progress [get_property PROGRESS [get_runs $design_run_name]]
 
-# Open runlist 
+# Get run list
 set runlist [get_runs $design_run_type*]
 
-# Check if run exist
+# Check if run exists
 if {[regexp -- $design_run_name $runlist]} {
 
     # Check if run has completed

@@ -4,8 +4,6 @@
 //
 // Author: Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
-`include "cheshire/typedef.svh"
-`include "floo_noc/typedef.svh"
 `include "axi/assign.svh"
 
 module ext_narrow_tile
@@ -138,7 +136,7 @@ module ext_narrow_tile
   // Bind host to NoC //
   //////////////////////
 
-  // Ouput host requests
+  // Host requests into the NoC
   `AXI_ASSIGN_REQ_STRUCT(narrow_in_req, ext_host_req_i);
   `AXI_ASSIGN_RESP_STRUCT(ext_host_rsp_o, narrow_in_rsp);
 

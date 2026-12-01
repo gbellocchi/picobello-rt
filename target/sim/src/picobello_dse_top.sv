@@ -4,21 +4,13 @@
 //
 // Author: Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
-`include "axi/typedef.svh"
-`include "axi/assign.svh"
-
-module picobello_dse_top 
-  import picobello_pkg::*; 
-  import floo_pkg::*; 
+module picobello_dse_top
+  import picobello_pkg::*;
+  import floo_pkg::*;
   import floo_picobello_noc_pkg::*; #(
   // AXI4 channel types
   parameter type axi_host_req_t = logic,
-  parameter type axi_host_rsp_t = logic,
-  parameter type axi_host_aw_chan_t = logic,
-  parameter type axi_host_w_chan_t = logic,
-  parameter type axi_host_b_chan_t = logic,
-  parameter type axi_host_ar_chan_t = logic,
-  parameter type axi_host_r_chan_t = logic
+  parameter type axi_host_rsp_t = logic
 ) (
   input  logic                        clk_i,
   input  logic                        rst_ni,
@@ -49,13 +41,11 @@ module picobello_dse_top
 
     traffic_gen_tile #(
       .BaseAddr         (ClusterBaseAddr),
-      .Id               (ClusterId)  
+      .Id               (ClusterId)
     ) i_traffic_gen_tile (
       .clk_i,
       .rst_ni,
       .test_enable_i    (test_mode_i),
-      .base_addr_i      (ClusterBaseAddr),
-      .id_i             (ClusterId),
       .floo_req_o       (floo_req_out[X][Y]),
       .floo_rsp_i       (floo_rsp_in[X][Y]),
       .floo_wide_o      (floo_wide_out[X][Y]),
@@ -93,7 +83,7 @@ module picobello_dse_top
   );
 
   //////////////
-  // Mem tile // 
+  // Mem tile //
   //////////////
 
   for (genvar m = 0; m < NumMemTiles; m++) begin : gen_memtile
