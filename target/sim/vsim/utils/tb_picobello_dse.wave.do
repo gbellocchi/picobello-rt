@@ -15,7 +15,8 @@ set n_noc_planes 2
 
 set n_cl_x 3
 set n_cl_y 3
-set n_cl [expr {$n_cl_x * $n_cl_y}]
+# Number of cluster tiles actually elaborated (depends on FLOO_CFG)
+set n_cl [llength [find instances -r /tb_picobello_dse/dut/gen_clusters*/i_traffic_gen_tile]]
 
 set n_traffic_gen_regfiles 2
 
