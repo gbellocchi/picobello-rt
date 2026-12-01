@@ -20,8 +20,7 @@ module mem_tile
     parameter int unsigned SramNumWords   = 512,   // in #words
     parameter bit          AxiUserAtop    = 1'b1,
     parameter int unsigned AxiUserAtopMsb = 3,
-    parameter int unsigned AxiUserAtopLsb = 0,
-    parameter int unsigned MemTileId      = 0
+    parameter int unsigned AxiUserAtopLsb = 0
 ) (
     input  logic                    clk_i,
     input  logic                    rst_ni,
@@ -161,7 +160,6 @@ module mem_tile
   /////////////
 
   localparam axi_cfg_t AxiCfgJoin = floo_pkg::axi_join_cfg(AxiCfgN, picobello_pkg::AxiCfgWL2);
-//   localparam axi_cfg_t AxiCfgJoin = picobello_pkg::AxiCfgWL2;
 
   typedef logic [AxiCfgJoin.OutIdWidth-1:0] nw_join_id_t;
   typedef logic [AxiCfgJoin.UserWidth-1:0] nw_join_user_t;
@@ -196,11 +194,8 @@ module mem_tile
       .axi_rsp_i       (axi_rsp_join)
   );
 
-//   assign axi_req_join = axi_wide_req;
-//   assign axi_wide_rsp = axi_rsp_join;
-
   ///////////////
-  // axi delay //
+  // AXI delay //
   ///////////////
 
   axi_nw_join_req_t axi_req_delay;
@@ -218,7 +213,6 @@ module mem_tile
   ) i_axi_delay (
       .clk_i        (clk_i),
       .rst_ni       (rst_ni),
-      .test_enable_i(test_enable_i),
       .axi_req_i    (axi_req_join),
       .axi_rsp_o    (axi_rsp_join),
       .axi_req_o    (axi_req_delay),
@@ -226,7 +220,7 @@ module mem_tile
   );
 
   ///////////////////////
-  // axi id flattening //
+  // AXI ID flattening //
   ///////////////////////
 
   axi_nw_join_req_t axi_req_id_flatten;
@@ -238,17 +232,11 @@ module mem_tile
       .AxiWriteFlattenEnable(1'b1),
       .AxiWriteIdValue      (0),
       .MaxTxns              (picobello_pkg::ChimneyL2Cfg.MaxTxns),
-      .AxiAddrWidth         (AxiCfgJoin.AddrWidth),
-      .AxiDataWidth         (AxiCfgJoin.DataWidth),
       .AxiIdWidth           (AxiCfgJoin.OutIdWidth),
-      .AxiUserWidth         (AxiCfgJoin.UserWidth),
       .axi_in_req_t         (axi_nw_join_req_t),
       .axi_in_rsp_t         (axi_nw_join_rsp_t),
       .axi_out_req_t        (axi_nw_join_req_t),
-      .axi_out_rsp_t        (axi_nw_join_rsp_t),
-      .axi_ar_chan_t        (axi_nw_join_ar_chan_t),
-      .axi_aw_chan_t        (axi_nw_join_aw_chan_t),
-      .axi_w_chan_t         (axi_nw_join_w_chan_t)
+      .axi_out_rsp_t        (axi_nw_join_rsp_t)
   ) i_axi_id_flattening (
       .clk_i        (clk_i),
       .rst_ni       (rst_ni),
@@ -328,7 +316,6 @@ module mem_tile
   logic [AxiCfgJoin.UserWidth-1:0] axi_in_aw_user, axi_in_ar_user;
   logic [MgrObiCfg.IdWidth-1:0] obi_in_write_aid, obi_in_read_aid;
 
-  logic [AxiCfgJoin.UserWidth-1:0] axi_in_rsp_ar_user;
   logic [AxiCfgJoin.UserWidth-1:0] axi_in_r_user, axi_in_b_user;
   logic axi_in_rsp_write_bank_strobe, axi_in_rsp_read_size_enable;
 

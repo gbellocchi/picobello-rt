@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 name: picobello
-description: "Exerimental setup to investigate inter-flow traffic"
+description: "Experimental setup to investigate inter-flow traffic"
 network_type: "narrow-wide"
 
 routing:
@@ -30,14 +30,14 @@ protocols:
     protocol: "AXI4"
     data_width: 128
     addr_width: 64
-    id_width: 8 # necessary for multi-core rt tile
+    id_width: 8
     user_width: 1
   - name: "wide_out"
     type: "wide"
     protocol: "AXI4"
     data_width: 128
     addr_width: 64
-    id_width: 8 # necessary for multi-core rt tile
+    id_width: 8
     user_width: 1
 
 endpoints:
@@ -73,7 +73,7 @@ endpoints:
     sbr_port_protocol:
       - "narrow_out"
       - "wide_out"
-  
+
 routers:
   - name: "router"
     array: [4, 7]

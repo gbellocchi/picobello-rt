@@ -21,7 +21,7 @@ FLOO_ROOT = $(shell $(BENDER) path floo_noc)
 
 # Executables
 BENDER           ?= bender -d $(PB_ROOT)
-FLOO_GEN         ?= .venv/bin/floogen
+FLOO_GEN         ?= floogen
 VERIBLE_FMT      ?= verible-verilog-format
 VERIBLE_FMT_ARGS ?= --flagfile .verilog_format --inplace --verbose
 
@@ -41,37 +41,43 @@ FPGA_TARGS += -t xilinx -t fpga -t tech_cells_generic_include_xilinx_xpm -t scm_
 # Cheshire #
 ############
 
-# CLINTCORES ?= 17
-# include $(CHS_ROOT)/cheshire.mk
+# AXI-REALM register file for the SoC tiles. Cheshire does not use AXI-REALM.
+AXIRT_NUM_MGRS = 1
+AXIRT_NUM_SUBS = 16
 
-# $(CHS_ROOT)/hw/rv_plic.cfg.hjson: $(OTPROOT)/.generated2
-# $(OTPROOT)/.generated2: $(PLIC_CFG)
-# 	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+CLINTCORES ?= 17
+include $(CHS_ROOT)/cheshire.mk
 
-# $(CHS_ROOT)/hw/serial_link.hjson: $(CHS_SLINK_DIR)/.generated2
-# $(CHS_SLINK_DIR)/.generated2:	$(SLINK_CFG)
-# 	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+$(CHS_ROOT)/hw/rv_plic.cfg.hjson: $(OTPROOT)/.generated2
+$(OTPROOT)/.generated2: $(PLIC_CFG)
+	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+
+$(CHS_ROOT)/hw/serial_link.hjson: $(CHS_SLINK_DIR)/.generated2
+$(CHS_SLINK_DIR)/.generated2:	$(SLINK_CFG)
+	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
 
 ##################
 # Snitch Cluster #
 ##################
 
-# SN_GEN_DIR = $(PB_GEN_DIR)
-# include $(SN_ROOT)/target/common/common.mk
-# include $(SN_ROOT)/target/common/rtl.mk
+SN_GEN_DIR = $(PB_GEN_DIR)
+include $(SN_ROOT)/target/common/common.mk
+include $(SN_ROOT)/target/common/rtl.mk
 
-# .PHONY: sn-hw-clean sn-hw-all
+.PHONY: sn-hw-clean sn-hw-all
 
-# sn-hw-all: $(SN_CLUSTER_WRAPPER) $(SN_CLUSTER_PKG)
-# sn-hw-clean:
-# 	rm -rf $(SN_CLUSTER_WRAPPER) $(SN_CLUSTER_PKG)
+sn-hw-all: $(SN_CLUSTER_WRAPPER) $(SN_CLUSTER_PKG)
+sn-hw-clean:
+	rm -rf $(SN_CLUSTER_WRAPPER) $(SN_CLUSTER_PKG)
 
 ###########################
 # Floo DMA test registers #
 ###########################
 
-FLOO_DMA_REGS  	?= $(PB_ROOT)/target/sim/src/floo_dma_regs
-REGTOOL    		?= $(shell $(BENDER) path register_interface)/vendor/lowrisc_opentitan/util/regtool.py
+FLOO_DMA_REGS ?= $(PB_ROOT)/target/sim/src/floo_dma_regs
+REGTOOL       ?= $(shell $(BENDER) path register_interface)/vendor/lowrisc_opentitan/util/regtool.py
+
+.PHONY: floo_dma_regs
 
 floo_dma_regs: $(FLOO_DMA_REGS)/floo_dma.hjson $(REGTOOL)
 	$(REGTOOL) -r -t $(FLOO_DMA_REGS) $<
@@ -104,29 +110,29 @@ floo-clean:
 # Physical Design #
 ###################
 
-# PD_REMOTE ?= git@iis-git.ee.ethz.ch:picobello/picobello-pd.git
-# PD_COMMIT ?= e1e618a872a631567dcc963eb3c987422eef4dbc
-# PD_DIR = $(PB_ROOT)/pd
-# SPU_REMOTE ?= git@iis-git.ee.ethz.ch:picobello/fhg_spu_cluster.git
-# SPU_COMMIT ?= 52ff92b99d07f7fa48d9b81c5d713c369bd4faa6
-# SPU_DIR = $(PB_ROOT)/deps/fhg_spu_cluster
+PD_REMOTE ?= git@iis-git.ee.ethz.ch:picobello/picobello-pd.git
+PD_COMMIT ?= e1e618a872a631567dcc963eb3c987422eef4dbc
+PD_DIR = $(PB_ROOT)/pd
+SPU_REMOTE ?= git@iis-git.ee.ethz.ch:picobello/fhg_spu_cluster.git
+SPU_COMMIT ?= 52ff92b99d07f7fa48d9b81c5d713c369bd4faa6
+SPU_DIR = $(PB_ROOT)/deps/fhg_spu_cluster
 
-# .PHONY: init-pd clean-pd
+.PHONY: init-pd clean-pd
 
-# init-pd: $(PD_DIR) $(SPU_DIR)
-# $(PD_DIR):
-# 	git clone $(PD_REMOTE) $(PD_DIR)
-# 	cd $(PD_DIR) && git checkout $(PD_COMMIT)
+init-pd: $(PD_DIR) $(SPU_DIR)
+$(PD_DIR):
+	git clone $(PD_REMOTE) $(PD_DIR)
+	cd $(PD_DIR) && git checkout $(PD_COMMIT)
 
-# $(SPU_DIR):
-# 	-git clone $(SPU_REMOTE) $(SPU_DIR)
-# 	-cd $(SPU_DIR) && git checkout $(SPU_COMMIT)
+$(SPU_DIR):
+	-git clone $(SPU_REMOTE) $(SPU_DIR)
+	-cd $(SPU_DIR) && git checkout $(SPU_COMMIT)
 
-# clean-pd:
-# 	rm -rf $(PD_DIR)
-# 	rm -rf $(SPU_DIR)
+clean-pd:
+	rm -rf $(PD_DIR)
+	rm -rf $(SPU_DIR)
 
-# -include $(PD_DIR)/pd.mk
+-include $(PD_DIR)/pd.mk
 
 #########################
 # General Phony targets #
@@ -149,13 +155,13 @@ picobello-hw-clean clean: sn-hw-clean floo-clean
 # Software #
 ############
 
-# include $(PB_ROOT)/sw/sw.mk
+include $(PB_ROOT)/sw/sw.mk
 
 ##############
 # Simulation #
 ##############
 
-TB_DUT ?= tb_picobello_dse
+TB_DUT = tb_picobello_dse
 
 include $(PB_ROOT)/target/sim/vsim/vsim.mk
 include $(PB_ROOT)/target/sim/traces.mk

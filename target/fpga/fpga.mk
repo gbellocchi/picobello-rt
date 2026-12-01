@@ -19,6 +19,8 @@ FPGA_TARGS += -t $(FPGA_TARGET)
 
 VIVADO_FLAGS = -mode batch
 
+.PHONY: fpga-all fpga-reports fpga-build fpga-ip fpga-bender fpga-gen fpga-clean
+
 fpga-all: fpga-gen fpga-bender fpga-ip fpga-build fpga-reports
 
 fpga-reports:
@@ -40,11 +42,11 @@ fpga-ip:
 		-tclargs $(VIVADO_BUILD)
 
 fpga-bender:
-	bender script vivado --only-defines --only-includes $(COMMON_TARGS) $(FPGA_TARGS) > \
+	$(BENDER) script vivado --only-defines --only-includes $(COMMON_TARGS) $(FPGA_TARGS) > \
 		$(VIVADO_BUILD)/define_defines_includes.tcl
-	bender script vivado --only-defines --only-includes --no-simset $(COMMON_TARGS) $(FPGA_TARGS) > \
+	$(BENDER) script vivado --only-defines --only-includes --no-simset $(COMMON_TARGS) $(FPGA_TARGS) > \
 		$(VIVADO_BUILD)/define_defines_includes_no_simset.tcl
-	bender script vivado --only-sources $(COMMON_TARGS) $(FPGA_TARGS) > \
+	$(BENDER) script vivado --only-sources $(COMMON_TARGS) $(FPGA_TARGS) > \
 		$(VIVADO_BUILD)/define_sources.tcl
 
 fpga-gen:

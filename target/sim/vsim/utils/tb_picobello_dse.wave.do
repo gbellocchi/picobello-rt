@@ -4,40 +4,27 @@
 #
 # Author: Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
-# Automatically detect if we are viewing a static dataset or a live simulation
-set pfx ""
-if {[dataset info exists sim]} {
-    set pfx "sim:"
-}
-
 # Parameters
 set n_noc_planes 2
 
-set n_cl_x 3
-set n_cl_y 3
 # Number of cluster tiles actually elaborated (depends on FLOO_CFG)
 set n_cl [llength [find instances -r /tb_picobello_dse/dut/gen_clusters*/i_traffic_gen_tile]]
 
 set n_traffic_gen_regfiles 2
 
-set n_mem_x 1
-set n_mem_y 1
-set n_mem [expr {$n_mem_x * $n_mem_y}]
+# Number of memory tiles actually elaborated (depends on FLOO_CFG)
+set n_mem [llength [find instances -r /tb_picobello_dse/dut/gen_memtile*/i_mem_tile]]
 
 # TB top
 add wave -noupdate -group {tb} {/tb_picobello_dse/*}
 
 # TB BW monitors - NoC NI wide
 for {set cl 0} {$cl < $n_cl} {incr cl} {
-    set x [expr {$cl / $n_cl_y}]
-    set y [expr {$cl % $n_cl_y}]
     add wave -noupdate -group {noc_ni_bw_monitor_wide} -group "gen_noc_ni_bw_monitor_wide[$cl]" /tb_picobello_dse/gen_noc_ni_bw_monitor_loop_0\[$cl\]/i_axi_bw_monitor/*
 }
 
 # TB BW monitors - NoC NI narrow
 for {set cl 0} {$cl < $n_cl} {incr cl} {
-    set x [expr {$cl / $n_cl_y}]
-    set y [expr {$cl % $n_cl_y}]
     add wave -noupdate -group {noc_ni_bw_monitor_narrow} -group "gen_noc_ni_bw_monitor_narrow[$cl]" /tb_picobello_dse/gen_noc_ni_narrow_bw_monitor_loop_0\[$cl\]/i_axi_bw_monitor/*
 }
 
@@ -52,18 +39,14 @@ add wave -noupdate -group {host_tile} {/tb_picobello_dse/dut/i_ext_narrow_tile/*
 add wave -noupdate -group {host_tile} -group {router} {/tb_picobello_dse/dut/i_ext_narrow_tile/i_router/*}
 add wave -noupdate -group {host_tile} -group {ni} {/tb_picobello_dse/dut/i_ext_narrow_tile/i_chimney/*}
 
-# Cluster tiles
+# Cluster tiles - NI overview
 for {set cl 0} {$cl < $n_cl} {incr cl} {
-    set x [expr {$cl / $n_cl_y}]
-    set y [expr {$cl % $n_cl_y}]
     set tile_path "/tb_picobello_dse/dut/gen_clusters\[$cl\]/i_traffic_gen_tile"
     add wave -noupdate -group "dma_track" -group "cl_ni[$cl]" ${tile_path}/i_chimney/*
 }
 
 # Cluster tiles
 for {set cl 0} {$cl < $n_cl} {incr cl} {
-    set x [expr {$cl / $n_cl_y}]
-    set y [expr {$cl % $n_cl_y}]
     set tile_path "/tb_picobello_dse/dut/gen_clusters\[$cl\]/i_traffic_gen_tile"
 
     add wave -noupdate -group "cluster_tile[$cl]" -group {top} ${tile_path}/*
@@ -84,7 +67,7 @@ for {set cl 0} {$cl < $n_cl} {incr cl} {
     add wave -noupdate -group "cluster_tile[$cl]" -group {ni} -group {narrow_b_rob} ${tile_path}/i_chimney/i_narrow_b_rob/*
     add wave -noupdate -group "cluster_tile[$cl]" -group {ni} -group {wide_r_rob} ${tile_path}/i_chimney/i_wide_r_rob/*
     add wave -noupdate -group "cluster_tile[$cl]" -group {ni} -group {wide_b_rob} ${tile_path}/i_chimney/i_wide_b_rob/*
-    
+
     add wave -noupdate -group "cluster_tile[$cl]" -group {ni} -group {req_wormhole_arbiter} ${tile_path}/i_chimney/i_req_wormhole_arbiter/*
     add wave -noupdate -group "cluster_tile[$cl]" -group {ni} -group {rsp_wormhole_arbiter} ${tile_path}/i_chimney/i_rsp_wormhole_arbiter/*
     add wave -noupdate -group "cluster_tile[$cl]" -group {ni} -group {wide_wormhole_arbiter} ${tile_path}/i_chimney/i_wide_wormhole_arbiter/*
@@ -136,7 +119,7 @@ for {set cl 0} {$cl < $n_cl} {incr cl} {
         }
     }
 
-    # AXI-Realm wide
+    # AXI-REALM wide
     add wave -noupdate -group "cluster_tile[$cl]" -group {axi_rt_wide} -group {axi_rt_unit_wide_top} ${tile_path}/i_axi_rt_unit_wide/*
 
     set tile_tg_path "${tile_path}/i_axi_rt_unit_wide/gen_rt_units\[0\]/i_axi_rt_unit"
@@ -153,7 +136,7 @@ for {set cl 0} {$cl < $n_cl} {incr cl} {
     add wave -noupdate -group "cluster_tile[$cl]" -group {axi_rt_wide} -group {axi_rt_regbus_guard} -group {reg_demux} ${tile_path}/i_axi_rt_unit_wide/i_axi_rt_regbus_guard/i_reg_demux/*
     add wave -noupdate -group "cluster_tile[$cl]" -group {axi_rt_wide} -group {axi_rt_reg_top} ${tile_path}/i_axi_rt_unit_wide/i_axi_rt_reg_top/*
 
-    # AXI-Realm narrow
+    # AXI-REALM narrow
     add wave -noupdate -group "cluster_tile[$cl]" -group {axi_rt_narrow} -group {axi_rt_unit_narrow_top} ${tile_path}/i_axi_rt_unit_narrow/*
 
     set tile_tg_path "${tile_path}/i_axi_rt_unit_narrow/gen_rt_units\[0\]/i_axi_rt_unit"
@@ -167,65 +150,39 @@ for {set cl 0} {$cl < $n_cl} {incr cl} {
 
 # Memory tiles
 for {set mem 0} {$mem < $n_mem} {incr mem} {
-    # set x [expr {$mem / $n_mem_y}]
-    # set y [expr {$mem % $n_mem_y}]
-    set x 0
-    set y 4
     set tile_path "/tb_picobello_dse/dut/gen_memtile\[$mem\]/i_mem_tile"
 
-    add wave -noupdate -group "mem_tile[$cl]" -group {top} ${tile_path}/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {top} ${tile_path}/*
 
-    add wave -noupdate -group "mem_tile[$cl]" -group {router} -group {top} ${tile_path}/i_router/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {router} -group {top} ${tile_path}/i_router/*
 
-    add wave -noupdate -group "mem_tile[$cl]" -group {router} -group {req_floo_router} ${tile_path}/i_router/i_req_floo_router/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {router} -group {rsp_floo_router} ${tile_path}/i_router/i_rsp_floo_router/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {router} -group {wide_req_floo_router} ${tile_path}/i_router/i_wide_req_floo_router/*
-    
+    add wave -noupdate -group "mem_tile[$mem]" -group {router} -group {req_floo_router} ${tile_path}/i_router/i_req_floo_router/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {router} -group {rsp_floo_router} ${tile_path}/i_router/i_rsp_floo_router/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {router} -group {wide_req_floo_router} ${tile_path}/i_router/i_wide_req_floo_router/*
+
     for {set in_port 0} {$in_port < 5} {incr in_port} {
         for {set v_chan 0} {$v_chan < 1} {incr v_chan} {
-            add wave -noupdate -group "mem_tile[$cl]" -group {router} -group {wide_req_floo_router} -group "route_select\[${in_port}\]\[${v_chan}\]" ${tile_path}/i_router/i_wide_req_floo_router/gen_input\[${in_port}\]/gen_virt_input\[${v_chan}\]/i_route_select/*
+            add wave -noupdate -group "mem_tile[$mem]" -group {router} -group {wide_req_floo_router} -group "route_select\[${in_port}\]\[${v_chan}\]" ${tile_path}/i_router/i_wide_req_floo_router/gen_input\[${in_port}\]/gen_virt_input\[${v_chan}\]/i_route_select/*
         }
     }
 
-    add wave -noupdate -group "mem_tile[$cl]" -group {ni} -group {top} ${tile_path}/i_chimney/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {ni} -group {top} ${tile_path}/i_chimney/*
 
-    add wave -noupdate -group "mem_tile[$cl]" -group {ni} -group {wide_wormhole_arbiter} ${tile_path}/i_chimney/i_wide_wormhole_arbiter/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {ni} -group {wide_meta_buffer} ${tile_path}/i_chimney/gen_wide_mgr_port/i_wide_meta_buffer/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {ni} -group {wide_wormhole_arbiter} ${tile_path}/i_chimney/i_wide_wormhole_arbiter/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {ni} -group {wide_meta_buffer} ${tile_path}/i_chimney/gen_wide_mgr_port/i_wide_meta_buffer/*
 
-    # Picobello L2 memory interface
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {top} ${tile_path}/i_floo_nw_join/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {axi_delay} ${tile_path}/i_axi_delay/*
 
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_narrow_iw_converter} ${tile_path}/i_floo_nw_join/i_axi_narrow_iw_converter/*
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_narrow_dw_converter} ${tile_path}/i_floo_nw_join/i_axi_narrow_dw_converter/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {axi_id_flattening} ${tile_path}/i_axi_id_flattening/*
 
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_wide_iw_converter} ${tile_path}/i_floo_nw_join/i_axi_wide_iw_converter/*
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_wide_dw_converter} ${tile_path}/i_floo_nw_join/i_axi_wide_dw_converter/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {axi_to_obi} -group {top} ${tile_path}/i_axi_to_obi/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {axi_to_obi} -group {read_write_demux} ${tile_path}/i_axi_to_obi/i_read_write_demux/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {axi_to_obi} -group {axi_to_mem_read} ${tile_path}/i_axi_to_obi/i_axi_to_mem_read/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {axi_to_obi} -group {axi_to_mem_write} ${tile_path}/i_axi_to_obi/i_axi_to_mem_write/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {axi_to_obi} -group {mux_banks} ${tile_path}/i_axi_to_obi/i_mux_banks/*
 
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_mux} -group {top} ${tile_path}/i_floo_nw_join/i_axi_mux/*
-
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_mux} -group {axi_id_prepend[0]} ${tile_path}/i_floo_nw_join/i_axi_mux/gen_mux/gen_id_prepend[0]/i_id_prepend/gen_id_prepend[0]/gen_prepend/#ALWAYS#86/*
-
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_mux} -group {axi_id_prepend[1]} ${tile_path}/i_floo_nw_join/i_axi_mux/gen_mux/gen_id_prepend[1]/i_id_prepend/gen_id_prepend[0]/gen_prepend/#ALWAYS#86/*
-
-    # # keep both as top
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_mux} -group {ar_rr_arbiter} -group {top} ${tile_path}/i_floo_nw_join/i_axi_mux/gen_mux/i_ar_arbiter/*
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_mux} -group {ar_rr_arbiter} -group {top} ${tile_path}/i_floo_nw_join/i_axi_mux/gen_mux/i_ar_arbiter/gen_arbiter/*
-
-    # add wave -noupdate -group "mem_tile[$cl]" -group {floo_nw_join} -group {axi_mux} -group {ar_spill_reg} ${tile_path}/i_floo_nw_join/i_axi_mux/gen_mux/i_ar_spill_reg/*
-
-    add wave -noupdate -group "mem_tile[$cl]" -group {axi_delay} ${tile_path}/i_axi_delay/*
-    # add wave -noupdate -group "mem_tile[$cl]" -group {axi_delay} -group {axi_shift_ar} ${tile_path}/i_axi_delay/gen_delay_ar_channel/i_axi_shift_ar/*
-
-    add wave -noupdate -group "mem_tile[$cl]" -group {axi_id_flattening} ${tile_path}/i_axi_id_flattening/*
-
-    add wave -noupdate -group "mem_tile[$cl]" -group {axi_to_obi} -group {top} ${tile_path}/i_axi_to_obi/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {axi_to_obi} -group {read_write_demux} ${tile_path}/i_axi_to_obi/i_read_write_demux/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {axi_to_obi} -group {axi_to_mem_read} ${tile_path}/i_axi_to_obi/i_axi_to_mem_read/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {axi_to_obi} -group {axi_to_mem_write} ${tile_path}/i_axi_to_obi/i_axi_to_mem_write/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {axi_to_obi} -group {mux_banks} ${tile_path}/i_axi_to_obi/i_mux_banks/*
-
-    add wave -noupdate -group "mem_tile[$cl]" -group {obi_atop_resolver} ${tile_path}/i_obi_atop_resolver/*
-    add wave -noupdate -group "mem_tile[$cl]" -group {sram_shim_bank} ${tile_path}/i_sram_shim_bank/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {obi_atop_resolver} ${tile_path}/i_obi_atop_resolver/*
+    add wave -noupdate -group "mem_tile[$mem]" -group {sram_shim_bank} ${tile_path}/i_sram_shim_bank/*
 }
 
 TreeUpdate [SetDefaultTree]
