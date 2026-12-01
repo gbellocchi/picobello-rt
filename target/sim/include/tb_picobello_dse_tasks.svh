@@ -23,7 +23,7 @@ task automatic dse_reset_timer(
   timer_cfg.reset_count_i = 1'b1;
   timer_cfg.enable_count_i = 1'b0;
   timer_cfg.compare_value_i = 32'b0;
-  
+
   // Release reset and initialize to known state
   @(posedge `CLK_SIGNAL);
   timer_cfg.write_counter_i = 1'b0;
@@ -63,8 +63,8 @@ endtask
 
 // Write to Picobello through the AXI4 host interface
 task automatic dse_write(
-  input axi_host_addr_t write_addr, 
-  input axi_host_data_t write_data, 
+  input axi_host_addr_t write_addr,
+  input axi_host_data_t write_data,
   input axi_host_strb_t write_strb,
   output axi_host_rsp_t write_rsp
 );
@@ -72,34 +72,34 @@ task automatic dse_write(
   int unsigned lane;
   lane = (write_addr[2]) ? 4 : 0;
   // AW channel
-  tb_axi_host_req_i.aw.id = '0;
-  tb_axi_host_req_i.aw.addr = write_addr;
-  tb_axi_host_req_i.aw.len = '0;
-  tb_axi_host_req_i.aw.size = 3'd2;
-  tb_axi_host_req_i.aw.burst = axi_pkg::BURST_INCR;
-  tb_axi_host_req_i.aw.lock = 1'b0;
-  tb_axi_host_req_i.aw.cache = '0;
-  tb_axi_host_req_i.aw.prot = '0;
-  tb_axi_host_req_i.aw.qos = '0;
-  tb_axi_host_req_i.aw.region = '0;
-  tb_axi_host_req_i.aw.atop = axi_pkg::ATOP_NONE;
-  tb_axi_host_req_i.aw.user = '0;
-  tb_axi_host_req_i.aw_valid = 1'b1;
-  `wait_for(tb_axi_host_rsp_o.aw_ready)
-  tb_axi_host_req_i.aw_valid = 1'b0;
+  tb_axi_host_req.aw.id = '0;
+  tb_axi_host_req.aw.addr = write_addr;
+  tb_axi_host_req.aw.len = '0;
+  tb_axi_host_req.aw.size = 3'd2;
+  tb_axi_host_req.aw.burst = axi_pkg::BURST_INCR;
+  tb_axi_host_req.aw.lock = 1'b0;
+  tb_axi_host_req.aw.cache = '0;
+  tb_axi_host_req.aw.prot = '0;
+  tb_axi_host_req.aw.qos = '0;
+  tb_axi_host_req.aw.region = '0;
+  tb_axi_host_req.aw.atop = axi_pkg::ATOP_NONE;
+  tb_axi_host_req.aw.user = '0;
+  tb_axi_host_req.aw_valid = 1'b1;
+  `wait_for(tb_axi_host_rsp.aw_ready)
+  tb_axi_host_req.aw_valid = 1'b0;
   // W channel
-  tb_axi_host_req_i.w.data = write_data << (8 * lane);
-  tb_axi_host_req_i.w.strb = write_strb << lane;
-  tb_axi_host_req_i.w.last = 1'b1;
-  tb_axi_host_req_i.w.user = '0;
-  tb_axi_host_req_i.w_valid = 1'b1;
-  `wait_for(tb_axi_host_rsp_o.w_ready)
-  tb_axi_host_req_i.w_valid = 1'b0;
+  tb_axi_host_req.w.data = write_data << (8 * lane);
+  tb_axi_host_req.w.strb = write_strb << lane;
+  tb_axi_host_req.w.last = 1'b1;
+  tb_axi_host_req.w.user = '0;
+  tb_axi_host_req.w_valid = 1'b1;
+  `wait_for(tb_axi_host_rsp.w_ready)
+  tb_axi_host_req.w_valid = 1'b0;
   // B channel
-  tb_axi_host_req_i.b_ready = 1'b1;
-  `wait_for(tb_axi_host_rsp_o.b_valid)
-  write_rsp = tb_axi_host_rsp_o.b.resp;
-  tb_axi_host_req_i.b_ready = 1'b0;
+  tb_axi_host_req.b_ready = 1'b1;
+  `wait_for(tb_axi_host_rsp.b_valid)
+  write_rsp = tb_axi_host_rsp.b.resp;
+  tb_axi_host_req.b_ready = 1'b0;
 `ifdef VERBOSE
   $display ("[%0tns] dse_write - Write 0x%h to address location 0x%h", $time, write_data, write_addr);
 `endif
@@ -107,34 +107,34 @@ endtask
 
 // Read from Picobello through the AXI4 host interface
 task automatic dse_read(
-  input axi_host_addr_t read_addr, 
-  output axi_host_data_t read_data, 
+  input axi_host_addr_t read_addr,
+  output axi_host_data_t read_data,
   output axi_host_rsp_t read_rsp
 );
   // 32-bit access on the 64-bit host port: the address selects the byte lanes
   int unsigned lane;
   lane = (read_addr[2]) ? 4 : 0;
   // AR channel
-  tb_axi_host_req_i.ar.id = '0;
-  tb_axi_host_req_i.ar.addr = read_addr;
-  tb_axi_host_req_i.ar.len = '0;
-  tb_axi_host_req_i.ar.size = 3'd2;
-  tb_axi_host_req_i.ar.burst = axi_pkg::BURST_INCR;
-  tb_axi_host_req_i.ar.lock = 1'b0;
-  tb_axi_host_req_i.ar.cache = '0;
-  tb_axi_host_req_i.ar.prot = '0;
-  tb_axi_host_req_i.ar.qos = '0;
-  tb_axi_host_req_i.ar.region = '0;
-  tb_axi_host_req_i.ar.user = '0;
-  tb_axi_host_req_i.ar_valid = 1'b1;
-  `wait_for(tb_axi_host_rsp_o.ar_ready)
-  tb_axi_host_req_i.ar_valid = 1'b0;
+  tb_axi_host_req.ar.id = '0;
+  tb_axi_host_req.ar.addr = read_addr;
+  tb_axi_host_req.ar.len = '0;
+  tb_axi_host_req.ar.size = 3'd2;
+  tb_axi_host_req.ar.burst = axi_pkg::BURST_INCR;
+  tb_axi_host_req.ar.lock = 1'b0;
+  tb_axi_host_req.ar.cache = '0;
+  tb_axi_host_req.ar.prot = '0;
+  tb_axi_host_req.ar.qos = '0;
+  tb_axi_host_req.ar.region = '0;
+  tb_axi_host_req.ar.user = '0;
+  tb_axi_host_req.ar_valid = 1'b1;
+  `wait_for(tb_axi_host_rsp.ar_ready)
+  tb_axi_host_req.ar_valid = 1'b0;
   // R channel
-  tb_axi_host_req_i.r_ready = 1'b1;
-  `wait_for(tb_axi_host_rsp_o.r_valid)
-  read_data = (tb_axi_host_rsp_o.r.data >> (8 * lane)) & 32'hFFFF_FFFF;
-  read_rsp = tb_axi_host_rsp_o.r.resp;
-  tb_axi_host_req_i.r_ready = 1'b0;
+  tb_axi_host_req.r_ready = 1'b1;
+  `wait_for(tb_axi_host_rsp.r_valid)
+  read_data = (tb_axi_host_rsp.r.data >> (8 * lane)) & 32'hFFFF_FFFF;
+  read_rsp = tb_axi_host_rsp.r.resp;
+  tb_axi_host_req.r_ready = 1'b0;
 `ifdef VERBOSE
   $display ("[%0tns] dse_read - Read 0x%h from address location 0x%h", $time, read_data, read_addr);
 `endif
@@ -210,7 +210,7 @@ task automatic dse_realm_check_cfg(
     $fatal(1, "RT manager ID %0d is not supported! A maximum of %0d RT managers are supported.", tb_realm_cfg.mgr_id, axi_rt_reg_pkg::NumMrg);
 endtask
 
-// Configure AXI-Realm guard register
+// Configure AXI-REALM guard register
 task automatic dse_realm_guard_init(
   input realm_cfg_t tb_realm_cfg
 );
@@ -236,24 +236,24 @@ task automatic dse_realm_guard_init(
   valid  = 1;
   int_write_data = (excl_w << 0) | (excl_r << 1) | (valid << 2);
   dse_write(int_addr, int_write_data, 8'hf, int_rsp);
-  assert(int_rsp == axi_pkg::RESP_OKAY); 
+  assert(int_rsp == axi_pkg::RESP_OKAY);
 
   // Read guard register
   // Note: ID is not readable at present
   int_addr       = tb_realm_cfg.regfile_addr_base + guard_addr_auth[(axi_rt_reg_pkg::BlockAw+1)-1:0];
   dse_read(int_addr, int_read_data, int_rsp);
-  assert(int_rsp == axi_pkg::RESP_OKAY); 
+  assert(int_rsp == axi_pkg::RESP_OKAY);
 `ifdef VERBOSE
   $display ("[%0tns] dse_realm_guard_init - Guard ID: 0x%h", $time, int_read_data);
 `endif
 endtask
 
-// Configure AXI-Realm address region
+// Configure AXI-REALM address region
 task automatic dse_realm_set_addr_reg(
   input realm_cfg_t tb_realm_cfg
 );
   axi_host_addr_t int_addr;
-  axi_host_data_t int_read_data, int_write_data;
+  axi_host_data_t int_write_data;
   axi_host_rsp_t int_rsp;
 
   // Check that the AXI-REALM configuration is valid
@@ -284,12 +284,12 @@ task automatic dse_realm_set_addr_reg(
   assert(int_rsp == axi_pkg::RESP_OKAY);
 endtask
 
-// Configure AXI-Realm period-budget QoS service
+// Configure AXI-REALM period-budget QoS service
 task automatic dse_realm_set_period_budget(
   input realm_cfg_t tb_realm_cfg
 );
   axi_host_addr_t int_addr;
-  axi_host_data_t int_read_data, int_write_data;
+  axi_host_data_t int_write_data;
   axi_host_rsp_t int_rsp;
 
   // Check that the AXI-REALM configuration is valid
@@ -320,7 +320,7 @@ task automatic dse_realm_set_period_budget(
   assert(int_rsp == axi_pkg::RESP_OKAY);
 endtask
 
-// Configure AXI-Realm burst splitter
+// Configure AXI-REALM burst splitter
 task automatic dse_realm_set_burst_length(
   input realm_cfg_t tb_realm_cfg
 );
@@ -406,9 +406,9 @@ task automatic dse_realm_enable_rt(
   dse_read(int_addr, int_read_data, int_rsp);
   assert(int_rsp == axi_pkg::RESP_OKAY);
 
-  // Preserve past entries and clear the 8-bit field to overwrite using a mask.
-  // Then, overwrite the enable subfield with a new value and write back.
-  int_write_data = (int_read_data & ~(1'b1 << tb_realm_cfg.mgr_id)) | 
+  // Preserve the entries of the other managers: clear the enable bit of this manager
+  // with a mask, then set it to the new value and write back.
+  int_write_data = (int_read_data & ~(1'b1 << tb_realm_cfg.mgr_id)) |
                    ((tb_realm_cfg.regfile_cfg.rt_enable[tb_realm_cfg.mgr_id] & 1'b1) << tb_realm_cfg.mgr_id);
   dse_write(int_addr, int_write_data, 8'hf, int_rsp);
   assert(int_rsp == axi_pkg::RESP_OKAY);

@@ -390,15 +390,11 @@ package picobello_pkg;
     CutRsp: 1'b0
   };
 
-  // AXI delay parameters
+  // AXI delay parameters (only the AW, W and AR channels can be delayed)
   localparam int unsigned MemRttInputExpected = 0; // [Ck] AW, W, AR channels
-  localparam int unsigned MemRttOutputExpected = 0; // [Ck] R, B channels
   localparam int unsigned MemRttBase = 4; // [Ck] Baseline memory round-trip time (calculated @NI)
   localparam int unsigned MemDelayOverhead = 0; // [Ck] AXI delay overhead.
   localparam int unsigned MemDelayInput = (MemRttInputExpected > MemRttBase + MemDelayOverhead) ? (MemRttInputExpected - MemRttBase - MemDelayOverhead) : 0; // [Ck] AW, W, AR channels
-  localparam int unsigned MemDelayOutput = (MemRttOutputExpected > MemRttBase + MemDelayOverhead) ? (MemRttOutputExpected - MemRttBase - MemDelayOverhead) : 0; // [Ck] R, B channels
-
-  // AXI flattening
 
   // Max number of outstanding transactions
   // This should be larger than round-trip latency from converter to SRAM (approx 2Ck)
@@ -493,7 +489,7 @@ package picobello_pkg;
                       axi_host_user_t)
 
   /////////////////
-  //  AXI-Realm  //
+  //  AXI-REALM  //
   /////////////////
 
   // Number of masters (one traffic generator per AXI-REALM unit)
@@ -518,7 +514,7 @@ package picobello_pkg;
   typedef logic [AxiSlvIdWidth-1 :0] slv_id_t;
 
   // Configuration register bus (AXI4 narrow => 32-bit registers).
-  // Used by the AXI-Realm register files and by the traffic generator registers.
+  // Used by the AXI-REALM register files and by the traffic generator registers.
   localparam int unsigned AxiRtCfgDataWidth = 32'd32;
   typedef logic [floo_picobello_noc_pkg::AxiCfgN.AddrWidth-1:0] axi_rt_cfg_addr_t;
   typedef logic [AxiRtCfgDataWidth-1:0] axi_rt_cfg_data_t;

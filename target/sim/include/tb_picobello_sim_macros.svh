@@ -7,8 +7,8 @@
 `ifndef PICOBELLO_SIM_SVH_
 `define PICOBELLO_SIM_SVH_
 
-// Delay
-`define wait_n_clk(n) repeat(n) @(posedge `CLK_SIGNAL) // Delay
+// Wait for n clock cycles
+`define wait_n_clk(n) repeat(n) @(posedge `CLK_SIGNAL)
 
 // Wait until a signal is high, sampled on the clock edge
 `define wait_for(signal) do @(posedge `CLK_SIGNAL); while (!signal);

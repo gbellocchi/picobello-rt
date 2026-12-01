@@ -12,7 +12,6 @@ module axi_bw_monitor #(
   parameter type rsp_t = logic,
   parameter type cfg_t = logic,
   parameter type stat_t = logic,
-  parameter int unsigned AxiDataWidth = 32,
   parameter int unsigned AxiIdWidth = 4,
   parameter int unsigned NumAxiIds = 2**AxiIdWidth,
   parameter string Name = ""
@@ -33,11 +32,8 @@ module axi_bw_monitor #(
   int unsigned r_cycle_cnt, r_cycle_cnt_reg;
   int unsigned w_cycle_cnt, w_cycle_cnt_reg;
 
-  // AX channel counters
-  int unsigned ar_total_cnt;
+  // Beat counters
   int unsigned r_total_cnt;
-
-  int unsigned aw_total_cnt;
   int unsigned w_total_cnt;
 
   // Outstanding bursts tracking
@@ -70,7 +66,7 @@ module axi_bw_monitor #(
   int unsigned w_burst_t1[$];
   int unsigned w_burst_n_beats[$];
   int unsigned w_burst_dw[$];
-  
+
   real w_latency_val [$];
   real w_latency_mean;
   real w_latency_stddev;
@@ -89,7 +85,7 @@ module axi_bw_monitor #(
   ///////////////////////////
 
   // Count read clock cycles
-  always_comb 
+  always_comb
   begin
     r_cycle_cnt = r_cycle_cnt_reg;
 
@@ -110,7 +106,7 @@ module axi_bw_monitor #(
     end
   end
 
-  // Count ax requests
+  // Count outstanding AR requests
   always @(posedge clk_i) begin
     ar_in_flight_o = 0;
     for (int i = 0; i < NumAxiIds; i++) begin
@@ -120,8 +116,7 @@ module axi_bw_monitor #(
 
   initial begin
 
-    // Initialize AR channel counters
-    ar_total_cnt = 0;
+    // Initialize beat counter
     r_total_cnt = 0;
     // Initialize queues
     for (int i = 0; i < NumAxiIds; i++) begin
@@ -144,13 +139,12 @@ module axi_bw_monitor #(
     r_util_mean = 0;
     r_util_stddev = 0;
 
-    while(1) begin 
+    while(1) begin
 
       // Wait for enable
       @(posedge cfg_i.en_r_cnt);
 
-      // Initialize AR channel counters
-      ar_total_cnt = 0;
+      // Initialize beat counter
       r_total_cnt = 0;
 
       // Initialize queues
@@ -174,7 +168,6 @@ module axi_bw_monitor #(
         if (req_i.ar_valid && rsp_i.ar_ready) begin
           // Store absolute timestamp in queue
           r_burst_id_t0[req_i.ar.id].push_back(r_cycle_cnt_reg);
-          ar_total_cnt++;
         end
         if (rsp_i.r_valid && req_i.r_ready) begin
           r_total_cnt++;
@@ -200,7 +193,7 @@ module axi_bw_monitor #(
       foreach (r_burst_t1[i]) begin
         r_latency_val[i] = real'(r_burst_t1[i] - r_burst_t0[i]);
       end
-      
+
       // Calculate mean value
       r_latency_mean = 0;
       foreach (r_latency_val[i]) begin
@@ -302,7 +295,7 @@ module axi_bw_monitor #(
       stats_o.r_util_mean = r_util_mean;
       stats_o.r_util_stddev = r_util_stddev;
 
-      // Wait for reset before to restart the monitoring loop
+      // Wait for reset before restarting the monitoring loop
       @(posedge cfg_i.rst_r_cnt);
     end // infinite loop
   end // initial block
@@ -311,8 +304,8 @@ module axi_bw_monitor #(
   // Monitor write channels //
   ////////////////////////////
 
-  // Count read clock cycles
-  always_comb 
+  // Count write clock cycles
+  always_comb
   begin
     w_cycle_cnt = w_cycle_cnt_reg;
 
@@ -333,7 +326,7 @@ module axi_bw_monitor #(
     end
   end
 
-  // Count ax requests
+  // Count outstanding AW requests
   always @(posedge clk_i) begin
     aw_in_flight_o = 0;
     for (int i = 0; i < NumAxiIds; i++) begin
@@ -343,8 +336,7 @@ module axi_bw_monitor #(
 
   initial begin
 
-    // Initialize AW channel counters
-    aw_total_cnt = 0;
+    // Initialize beat counter
     w_total_cnt = 0;
     // Initialize queues
     for (int i = 0; i < NumAxiIds; i++) begin
@@ -367,13 +359,12 @@ module axi_bw_monitor #(
     w_util_mean = 0;
     w_util_stddev = 0;
 
-    while(1) begin 
+    while(1) begin
 
       // Wait for enable
       @(posedge cfg_i.en_w_cnt);
 
-      // Initialize AW channel counters
-      aw_total_cnt = 0;
+      // Initialize beat counter
       w_total_cnt = 0;
 
       // Initialize queues
@@ -397,7 +388,6 @@ module axi_bw_monitor #(
         if (req_i.aw_valid && rsp_i.aw_ready) begin
           // Store absolute timestamp in queue
           w_burst_id_t0[req_i.aw.id].push_back(w_cycle_cnt_reg);
-          aw_total_cnt++;
         end
         if (req_i.w_valid && rsp_i.w_ready) begin
           w_total_cnt++;
@@ -521,7 +511,7 @@ module axi_bw_monitor #(
       stats_o.w_util_mean = w_util_mean;
       stats_o.w_util_stddev = w_util_stddev;
 
-      // Wait for reset before to restart the monitoring loop
+      // Wait for reset before restarting the monitoring loop
       @(posedge cfg_i.rst_w_cnt);
     end // infinite loop
   end // initial block

@@ -5,8 +5,7 @@
 // Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
 module dpi_dse (
-  input logic clk,
-  input logic rst_n
+  input logic clk
 );
 
   ///////////
@@ -20,9 +19,6 @@ module dpi_dse (
   import "DPI-C" function void dpi_dse_dma_start(input int cl_id, input int noc_plane_id, input int value);
   import "DPI-C" function int dpi_dse_dma_get_idle(input int cl_id, input int noc_plane_id);
 
-  // AXI-REALM control
-  import "DPI-C" function void dpi_dse_realm_set_fragm_len(input int cl_id, input int value);
-
   // Wait a certain number of clock cycles
   task sv_wait_clocks(
     input int unsigned num_clocks
@@ -33,7 +29,7 @@ module dpi_dse (
   ////////////////////////////
   //  DMA control wrappers  //
   ////////////////////////////
-  
+
   // DPI C++ handles signal monitoring
   // SystemVerilog side handles time advancement
 
@@ -52,14 +48,6 @@ module dpi_dse (
     while (dpi_dse_dma_get_idle(cl_id, noc_plane_id) != 1) begin
       sv_wait_clocks(1);
     end
-  endtask
-
-  //////////////////////////////////
-  //  AXI-REALM control wrappers  //
-  //////////////////////////////////
-
-  task realm_set_fragm_len(input int cl_id, input int value);
-    dpi_dse_realm_set_fragm_len(cl_id, value);
   endtask
 
 endmodule
