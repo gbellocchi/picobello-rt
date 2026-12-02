@@ -542,10 +542,10 @@ module tb_picobello_dse
                 experimental_stats.id_test                  = NTest;
                 experimental_stats.n_cl_critical            = NumClustersActive;
                 experimental_stats.n_cl_interf              = NumClustersInterfActive;
-                experimental_stats.router_fifo_in_depth     = picobello_pkg::RouterInFifoDepth;
-                experimental_stats.router_fifo_out_depth    = picobello_pkg::RouterOutFifoDepth;
-                experimental_stats.ni_max_outstanding_txns  = picobello_pkg::ChimneyL2Cfg.MaxTxns;
-                experimental_stats.ni_max_unique_ids        = picobello_pkg::ChimneyL2Cfg.MaxUniqueIds;
+                experimental_stats.router_fifo_in_depth     = sim_picobello_pkg::RouterInFifoDepth;
+                experimental_stats.router_fifo_out_depth    = sim_picobello_pkg::RouterOutFifoDepth;
+                experimental_stats.ni_max_outstanding_txns  = sim_picobello_pkg::ChimneyL2Cfg.MaxTxns;
+                experimental_stats.ni_max_unique_ids        = sim_picobello_pkg::ChimneyL2Cfg.MaxUniqueIds;
                 experimental_stats.t_exec_time_ck[0]        = t_total.t1 - t_total.t0;
                 experimental_stats.t_exec_time_ck[1]        = t_critical.t1 - t_critical.t0;
                 experimental_stats.t_exec_time_ck[2]        = t_interferer.t1 - t_interferer.t0;

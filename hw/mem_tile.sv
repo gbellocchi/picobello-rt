@@ -18,6 +18,16 @@ module mem_tile
     parameter int unsigned SramDataWidth  = 128,   // in bits
     // The number of words in the instantiated SRAMs
     parameter int unsigned SramNumWords   = 512,   // in #words
+    // Router FIFO depths
+    parameter int unsigned RouterInFifoDepth  = 2,
+    parameter int unsigned RouterOutFifoDepth = 2,
+    // NI configuration (the tile enables the ports it uses)
+    parameter chimney_cfg_t ChimneyCfg    = ChimneyDefaultCfg,
+    // AXI delay of the AW, W and AR channels [clock cycles]
+    parameter int unsigned DelayInput     = 0,
+    // Max outstanding transactions of the AXI-to-OBI converter and of the atomics resolver.
+    // Should be larger than the round-trip latency from the converter to the SRAM.
+    parameter int unsigned ObiMaxTxns     = 4,
     parameter bit          AxiUserAtop    = 1'b1,
     parameter int unsigned AxiUserAtopMsb = 3,
     parameter int unsigned AxiUserAtopLsb = 0
@@ -37,9 +47,9 @@ module mem_tile
 );
 
   // The number of banks required to store a wide word
-  localparam int unsigned NumBanksPerWord = picobello_pkg::AxiCfgWL2.DataWidth / SramDataWidth;
+  localparam int unsigned NumBanksPerWord = AxiCfgW.DataWidth / SramDataWidth;
   // The number of macros required to store the entire memory
-  localparam int unsigned NumBankRows = (MemTileSize / (picobello_pkg::AxiCfgWL2.DataWidth / 8)) / SramNumWords;
+  localparam int unsigned NumBankRows = (MemTileSize / (AxiCfgW.DataWidth / 8)) / SramNumWords;
 
   // The number of LSBs to address the bytes in an SRAM word
   localparam int unsigned SramByteOffsetWidth = $clog2(SramDataWidth / 8);
@@ -65,11 +75,11 @@ module mem_tile
 
   floo_nw_router #(
       .AxiCfgN     (AxiCfgN),
-      .AxiCfgW     (picobello_pkg::AxiCfgWL2),
+      .AxiCfgW     (AxiCfgW),
       .RouteAlgo   (RouteCfg.RouteAlgo),
       .NumRoutes   (5),
-      .InFifoDepth (picobello_pkg::RouterInFifoDepth),
-      .OutFifoDepth(picobello_pkg::RouterOutFifoDepth),
+      .InFifoDepth (RouterInFifoDepth),
+      .OutFifoDepth(RouterOutFifoDepth),
       .id_t        (id_t),
       .hdr_t       (hdr_t),
       .floo_req_t  (floo_req_t),
@@ -105,12 +115,12 @@ module mem_tile
   floo_picobello_noc_pkg::axi_wide_out_req_t   axi_wide_req;
   floo_picobello_noc_pkg::axi_wide_out_rsp_t   axi_wide_rsp;
 
-  localparam chimney_cfg_t ChimneyCfgN = set_ports(picobello_pkg::ChimneyL2Cfg, 1'b1, 1'b0);
-  localparam chimney_cfg_t ChimneyCfgW = set_ports(picobello_pkg::ChimneyL2Cfg, 1'b1, 1'b0);
+  localparam chimney_cfg_t ChimneyCfgN = set_ports(ChimneyCfg, 1'b1, 1'b0);
+  localparam chimney_cfg_t ChimneyCfgW = set_ports(ChimneyCfg, 1'b1, 1'b0);
 
   floo_nw_chimney #(
       .AxiCfgN             (AxiCfgN),
-      .AxiCfgW             (picobello_pkg::AxiCfgWL2),
+      .AxiCfgW             (AxiCfgW),
       .ChimneyCfgN         (ChimneyCfgN),
       .ChimneyCfgW         (ChimneyCfgW),
       .RouteCfg            (RouteCfg),
@@ -159,7 +169,7 @@ module mem_tile
   // NW Join //
   /////////////
 
-  localparam axi_cfg_t AxiCfgJoin = floo_pkg::axi_join_cfg(AxiCfgN, picobello_pkg::AxiCfgWL2);
+  localparam axi_cfg_t AxiCfgJoin = floo_pkg::axi_join_cfg(AxiCfgN, AxiCfgW);
 
   typedef logic [AxiCfgJoin.OutIdWidth-1:0] nw_join_id_t;
   typedef logic [AxiCfgJoin.UserWidth-1:0] nw_join_user_t;
@@ -172,7 +182,7 @@ module mem_tile
 
   floo_nw_join #(
       .AxiCfgN         (axi_cfg_swap_iw(AxiCfgN)),
-      .AxiCfgW         (axi_cfg_swap_iw(picobello_pkg::AxiCfgWL2)),
+      .AxiCfgW         (axi_cfg_swap_iw(AxiCfgW)),
       .AxiCfgJoin      (axi_cfg_swap_iw(AxiCfgJoin)),
       .EnAtopAdapter   (1'b0),
       .AtopUserAsId    (1'b1),
@@ -202,7 +212,7 @@ module mem_tile
   axi_nw_join_rsp_t axi_rsp_delay;
 
   axi_delay #(
-      .DelayInput   (picobello_pkg::MemDelayInput),
+      .DelayInput   (DelayInput),
       .axi_in_req_t (axi_nw_join_req_t),
       .axi_in_rsp_t (axi_nw_join_rsp_t),
       .axi_out_req_t(axi_nw_join_req_t),
@@ -231,7 +241,7 @@ module mem_tile
       .AxiReadIdValue       (0),
       .AxiWriteFlattenEnable(1'b1),
       .AxiWriteIdValue      (0),
-      .MaxTxns              (picobello_pkg::ChimneyL2Cfg.MaxTxns),
+      .MaxTxns              (ChimneyCfg.MaxTxns),
       .AxiIdWidth           (AxiCfgJoin.OutIdWidth),
       .axi_in_req_t         (axi_nw_join_req_t),
       .axi_in_rsp_t         (axi_nw_join_rsp_t),
@@ -310,7 +320,7 @@ module mem_tile
 
   // Number of outstanding transactions should be larger than round-trip
   // latency from converter to SRAM
-  localparam int unsigned ObiLatency = picobello_pkg::ObiMaxTxns;
+  localparam int unsigned ObiLatency = ObiMaxTxns;
 
   logic [AxiCfgJoin.OutIdWidth-1:0] axi_in_aw_id, axi_in_ar_id;
   logic [AxiCfgJoin.UserWidth-1:0] axi_in_aw_user, axi_in_ar_user;
@@ -404,12 +414,12 @@ module mem_tile
   // SRAM macros //
   /////////////////
 
-  logic                                            mem_req;
-  logic                                            mem_we;
-  logic [                AxiCfgJoin.AddrWidth-1:0] mem_addr;
-  logic [  picobello_pkg::AxiCfgWL2.DataWidth-1:0] mem_wdata;
-  logic [picobello_pkg::AxiCfgWL2.DataWidth/8-1:0] mem_be;
-  logic [  picobello_pkg::AxiCfgWL2.DataWidth-1:0] mem_rdata;
+  logic                            mem_req;
+  logic                            mem_we;
+  logic [AxiCfgJoin.AddrWidth-1:0] mem_addr;
+  logic [   AxiCfgW.DataWidth-1:0] mem_wdata;
+  logic [ AxiCfgW.DataWidth/8-1:0] mem_be;
+  logic [   AxiCfgW.DataWidth-1:0] mem_rdata;
 
   obi_atop_resolver #(
       .SbrPortObiCfg            (MgrObiCfg),
