@@ -112,12 +112,14 @@ sources:
       - target/sim/src/floo_dma_regs/floo_dma_reg_top.sv
       - target/sim/src/tb/tb_picobello_top.sv
 
-  # Design-space exploration, including an emulated host and traffic generators.
-  - target: all(any(simulation, test), not(asic))
+  # Design-space exploration, including an emulated host and traffic generators. The `dse`
+  # target is automatically set when `TB_DUT` is `tb_picobello_dse`.
+  - target: all(dse, any(simulation, test), not(asic))
     include_dirs:
       - target/sim/include
     files:
       # Level 0
+      - .generated/dse_scenario_pkg.sv
       - target/sim/src/dpi/dpi_dse.sv
       - target/sim/src/floo_dma_test_wrapper.sv
       # Level 1
