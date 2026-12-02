@@ -93,6 +93,11 @@ module picobello_dse_top
     localparam int MemTileY = int'(MemTileId.y);
 
     mem_tile #(
+      .RouterInFifoDepth  (sim_picobello_pkg::RouterInFifoDepth),
+      .RouterOutFifoDepth (sim_picobello_pkg::RouterOutFifoDepth),
+      .ChimneyCfg         (sim_picobello_pkg::ChimneyL2Cfg),
+      .DelayInput         (sim_picobello_pkg::MemDelayInput),
+      .ObiMaxTxns         (sim_picobello_pkg::ObiMaxTxns),
       .AxiUserAtop (1'b0),
       .AxiUserAtopMsb (1),
       .AxiUserAtopLsb (0)

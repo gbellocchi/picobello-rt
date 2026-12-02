@@ -10,6 +10,14 @@ package sim_picobello_pkg;
 
   import floo_pkg::*;
 
+  /////////
+  // NoC //
+  /////////
+
+  // Router FIFO depths of the traffic generator and memory tiles
+  localparam int unsigned RouterInFifoDepth = 32;
+  localparam int unsigned RouterOutFifoDepth = 32;
+
   ////////////////////////////
   // Traffic Generator Tile //
   ////////////////////////////
@@ -72,6 +80,37 @@ package sim_picobello_pkg;
                       axi_wide_traffic_gen_addr_t, axi_wide_traffic_gen_id_t,
                       axi_wide_traffic_gen_data_t, axi_wide_traffic_gen_strb_t,
                       axi_wide_traffic_gen_user_t)
+
+  /////////////////
+  // Memory Tile //
+  /////////////////
+
+  // The DSE top passes these to `mem_tile`, whose defaults are those of the full SoC.
+
+  // NI configuration
+  localparam chimney_cfg_t ChimneyL2Cfg = '{
+    EnSbrPort: 1'b1, // Further customized within memory tile
+    EnMgrPort: 1'b1, // Further customized within memory tile
+    MaxTxns: 32, // Max outstanding transactions handled by meta buffer
+    MaxUniqueIds: 1, // Max unique non-atomic IDs handled by meta buffer (1 with atomics)
+    MaxTxnsPerId: 4, // Used by RoB
+    BRoBType: NoRoB,
+    BRoBSize: 0,
+    RRoBType: NoRoB,
+    RRoBSize: 0,
+    CutAx: 1'b0,
+    CutRsp: 1'b0
+  };
+
+  // AXI delay parameters (only the AW, W and AR channels can be delayed)
+  localparam int unsigned MemRttInputExpected = 0; // [Ck] AW, W, AR channels
+  localparam int unsigned MemRttBase = 4; // [Ck] Baseline memory round-trip time (calculated @NI)
+  localparam int unsigned MemDelayOverhead = 0; // [Ck] AXI delay overhead
+  localparam int unsigned MemDelayInput = (MemRttInputExpected > MemRttBase + MemDelayOverhead) ? (MemRttInputExpected - MemRttBase - MemDelayOverhead) : 0; // [Ck] AW, W, AR channels
+
+  // Max number of outstanding transactions
+  // This should be larger than round-trip latency from converter to SRAM (approx 2Ck)
+  localparam int unsigned ObiMaxTxns = (MemRttInputExpected > 32) ? MemRttInputExpected : 32;
 
   ////////////////////////
   // Experimental Setup //
