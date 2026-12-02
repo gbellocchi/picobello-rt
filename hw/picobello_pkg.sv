@@ -236,26 +236,20 @@ package picobello_pkg;
   //  AXI-REALM  //
   /////////////////
 
-  // Number of masters (one traffic generator per AXI-REALM unit)
-  localparam int unsigned NumManagers     = 32'd1;
-  // Number of slaves
-  localparam int unsigned NumSubordinates = 32'd1;
-  // Number of regions per master
-  localparam int unsigned NumRegions      = 32'd1;
+  // Number of address regions per manager
+  localparam int unsigned AxiRtNumRegions   = 32'd1;
   // Number of outstanding transactions
-  localparam int unsigned NumPending      = 16;
+  localparam int unsigned AxiRtNumPending   = 16;
   // Write buffer depth
-  localparam int unsigned WBufferDepth    = 16;
+  localparam int unsigned AxiRtWBufferDepth = 16;
   // QoS parameters
-  localparam int unsigned PeriodWidth     = 32'd32;
-  localparam int unsigned BudgetWidth     = 32'd32;
+  localparam int unsigned AxiRtPeriodWidth  = 32'd32;
+  localparam int unsigned AxiRtBudgetWidth  = 32'd32;
 
-  // RT ID
-  localparam int unsigned AxiSlvIdWidth = (NumManagers == 32'd1 & NumSubordinates == 32'd1) ?
-                                            AxiCfgW.OutIdWidth :
-                                            AxiCfgW.OutIdWidth + cf_math_pkg::idx_width(NumManagers);
-
-  typedef logic [AxiSlvIdWidth-1 :0] slv_id_t;
+  // Width of the requester ID of the register file guard, which records the ID that claims the
+  // register file and can block the other IDs
+  localparam int unsigned AxiRtRegIdWidth = 32'd8;
+  typedef logic [AxiRtRegIdWidth-1:0] axi_rt_reg_id_t;
 
   // Configuration register bus (AXI4 narrow => 32-bit registers).
   // Used by the AXI-REALM register files and by the traffic generator registers.

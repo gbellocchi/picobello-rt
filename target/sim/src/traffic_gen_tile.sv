@@ -409,7 +409,7 @@ module traffic_gen_tile
   axi_rt_cfg_rsp_t regbus_realm_wide_regfile_rsp;
 
   // AXI-REALM register file ID
-  slv_id_t realm_wide_regfile_id;
+  axi_rt_reg_id_t realm_wide_regfile_id;
 
   // AXI-REALM register file of the wide NoC plane
   assign regbus_realm_wide_regfile_req = regbus_realm_regfile_req[IdxNoCPlaneWide];
@@ -420,17 +420,17 @@ module traffic_gen_tile
 
   // AXI-REALM unit wide
   axi_rt_unit_top #(
-    .NumManagers       (NumManagers),
+    .NumManagers       (1), // One traffic generator per AXI-REALM unit
     .AddrWidth         (sim_picobello_pkg::AxiCfgWTrafficGen.AddrWidth),
     .DataWidth         (sim_picobello_pkg::AxiCfgWTrafficGen.DataWidth),
     .IdWidth           (sim_picobello_pkg::AxiCfgWTrafficGen.OutIdWidth),
     .UserWidth         (sim_picobello_pkg::AxiCfgWTrafficGen.UserWidth),
-    .NumPending        (NumPending),
-    .WBufferDepth      (WBufferDepth),
-    .NumAddrRegions    (NumRegions),
-    .BudgetWidth       (BudgetWidth),
-    .PeriodWidth       (PeriodWidth),
-    .RegIdWidth        (AxiSlvIdWidth),
+    .NumPending        (AxiRtNumPending),
+    .WBufferDepth      (AxiRtWBufferDepth),
+    .NumAddrRegions    (AxiRtNumRegions),
+    .BudgetWidth       (AxiRtBudgetWidth),
+    .PeriodWidth       (AxiRtPeriodWidth),
+    .RegIdWidth        (AxiRtRegIdWidth),
     .AxiSizeWidth      (axi_pkg::SizeWidth+1),
     .CutDecErrors      (1'b0),
     .CutSplitterPaths  (1'b0),
@@ -515,7 +515,7 @@ module traffic_gen_tile
   axi_rt_cfg_rsp_t regbus_realm_narrow_regfile_rsp;
 
   // AXI-REALM register file ID
-  slv_id_t realm_narrow_regfile_id;
+  axi_rt_reg_id_t realm_narrow_regfile_id;
 
   // AXI-REALM register file of the narrow NoC plane
   assign regbus_realm_narrow_regfile_req = regbus_realm_regfile_req[IdxNoCPlaneNarrow];
@@ -526,17 +526,17 @@ module traffic_gen_tile
 
   // AXI-REALM unit narrow
   axi_rt_unit_top #(
-    .NumManagers       (NumManagers),
+    .NumManagers       (1), // One traffic generator per AXI-REALM unit
     .AddrWidth         (sim_picobello_pkg::AxiCfgNTrafficGen.AddrWidth),
     .DataWidth         (sim_picobello_pkg::AxiCfgNTrafficGen.DataWidth),
     .IdWidth           (sim_picobello_pkg::AxiCfgNTrafficGen.OutIdWidth),
     .UserWidth         (sim_picobello_pkg::AxiCfgNTrafficGen.UserWidth),
-    .NumPending        (NumPending),
-    .WBufferDepth      (WBufferDepth),
-    .NumAddrRegions    (NumRegions),
-    .BudgetWidth       (BudgetWidth),
-    .PeriodWidth       (PeriodWidth),
-    .RegIdWidth        (AxiSlvIdWidth),
+    .NumPending        (AxiRtNumPending),
+    .WBufferDepth      (AxiRtWBufferDepth),
+    .NumAddrRegions    (AxiRtNumRegions),
+    .BudgetWidth       (AxiRtBudgetWidth),
+    .PeriodWidth       (AxiRtPeriodWidth),
+    .RegIdWidth        (AxiRtRegIdWidth),
     .AxiSizeWidth      (axi_pkg::SizeWidth),
     .CutDecErrors      (1'b0),
     .CutSplitterPaths  (1'b0),
