@@ -73,6 +73,11 @@ package sim_picobello_pkg;
   parameter time ApplTime = 100ps; // Delay value assignment
   parameter time TestTime = 500ps; // Delay transaction start
 
+  // Cluster index of the cluster tile
+  function automatic int unsigned cl_idx(floo_picobello_noc_pkg::sam_idx_e sam_idx);
+    return int'(sam_idx) - int'(floo_picobello_noc_pkg::ClusterX0Y0SamIdx);
+  endfunction
+
   typedef struct {
     // Setup parameters
     int unsigned id_test; // Test ID
