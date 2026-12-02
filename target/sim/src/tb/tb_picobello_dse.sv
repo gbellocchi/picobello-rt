@@ -85,6 +85,29 @@ module tb_picobello_dse
 
   // The parameters of the traffic scenario are defined in `dse_scenario_pkg`.
 
+  // Elaboration checks: the scenario lists only cluster tiles in IdTestCl* and only memory tiles
+  // in IdTestMem*
+  for (genvar i = 0; i < NumClustersActive; i++) begin : gen_check_test_cl
+    if (IdTestCl[i] >= NumClusters) begin : gen_error
+      $fatal(1, "IdTestCl[%0d] = %0d is not a cluster index (NumClusters = %0d)",
+             i, IdTestCl[i], NumClusters);
+    end
+  end
+  for (genvar i = 0; i < NumClustersInterf; i++) begin : gen_check_test_cl_interf
+    if (IdTestClInterf[i] >= NumClusters) begin : gen_error
+      $fatal(1, "IdTestClInterf[%0d] = %0d is not a cluster index (NumClusters = %0d)",
+             i, IdTestClInterf[i], NumClusters);
+    end
+    if (IdTestMemInterf[i] < L2Spm0SamIdx || IdTestMemInterf[i] >= L2Spm0SamIdx + NumMemTiles)
+    begin : gen_error_mem
+      $fatal(1, "IdTestMemInterf[%0d] = %0d is not the SAM index of a memory tile",
+             i, IdTestMemInterf[i]);
+    end
+  end
+  if (IdTestMem < L2Spm0SamIdx || IdTestMem >= L2Spm0SamIdx + NumMemTiles) begin : gen_check_test_mem
+    $fatal(1, "IdTestMem = %0d is not the SAM index of a memory tile", IdTestMem);
+  end
+
   ///////////////////////////////
   // TB exploration variables  //
   ///////////////////////////////
@@ -262,7 +285,7 @@ module tb_picobello_dse
                   // Set the start address (32b, high)
                   tb_realm_cfg.regfile_cfg.start_addr_sub_high[tb_realm_cfg.sbr_addr_reg_id] = '0;
                   // Set the end address (32b, low)
-                  tb_realm_cfg.regfile_cfg.end_addr_sub_low[tb_realm_cfg.sbr_addr_reg_id]    = Sam[IdTestMem].start_addr + 32'h0010_0000;
+                  tb_realm_cfg.regfile_cfg.end_addr_sub_low[tb_realm_cfg.sbr_addr_reg_id]    = Sam[IdTestMem].end_addr;
                   // Set the end address (32b, high)
                   tb_realm_cfg.regfile_cfg.end_addr_sub_high[tb_realm_cfg.sbr_addr_reg_id]   = '0;
 
@@ -333,7 +356,7 @@ module tb_picobello_dse
                   // Set the start address (32b, high)
                   tb_realm_cfg.regfile_cfg.start_addr_sub_high[tb_realm_cfg.sbr_addr_reg_id] = '0;
                   // Set the end address (32b, low)
-                  tb_realm_cfg.regfile_cfg.end_addr_sub_low[tb_realm_cfg.sbr_addr_reg_id]    = Sam[IdTestMemInterf[i]].start_addr + 32'h0010_0000;
+                  tb_realm_cfg.regfile_cfg.end_addr_sub_low[tb_realm_cfg.sbr_addr_reg_id]    = Sam[IdTestMemInterf[i]].end_addr;
                   // Set the end address (32b, high)
                   tb_realm_cfg.regfile_cfg.end_addr_sub_high[tb_realm_cfg.sbr_addr_reg_id]   = '0;
 
