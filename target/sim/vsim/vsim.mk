@@ -64,7 +64,7 @@ TRAFFIC_CFG_NAME ?= $(basename $(notdir $(FLOO_CFG)))
 TRAFFIC_CFG = $(VSIM_SRC)/traffic/$(TRAFFIC_CFG_NAME).yml
 
 JOB_NAME = traffic
-JOB_DIR = $(dir $(TRAFFIC_CFG))
+JOB_DIR = $(PB_GEN_DIR)/traffic/
 $(eval $(call add_vsim_flag,JOB_NAME))
 $(eval $(call add_vsim_flag,JOB_DIR))
 
@@ -76,7 +76,12 @@ DSE_SCENARIO_PKG = $(PB_GEN_DIR)/dse_scenario_pkg.sv
 ifeq ($(TB_DUT),tb_picobello_dse)
 SIM_TARGS += -t dse
 VSIM_COMPILE_DEPS += dse-scenario-pkg
+# Regenerate what depends on `FLOO_CFG`
+$(PB_GEN_DIR)/floo_picobello_noc_pkg.sv: FORCE
+VSIM_RUN_DEPS += vsim-jobs-create
 endif
+
+FORCE:
 
 .PHONY: dse-scenario-pkg vsim-jobs-create vsim-jobs-clean
 
@@ -86,16 +91,16 @@ dse-scenario-pkg:
 	@mkdir -p $(PB_GEN_DIR)
 	cp $(DSE_SCENARIO_SRC) $(DSE_SCENARIO_PKG)
 
-vsim-jobs-create: $(TRAFFIC_CFG) $(TRAFFIC_GEN)
-	@mkdir -p $(dir $(TRAFFIC_CFG))
+vsim-jobs-create: $(TRAFFIC_CFG) $(TRAFFIC_GEN) vsim-jobs-clean
+	@mkdir -p $(JOB_DIR)
 	$(BASE_PYTHON) $(TRAFFIC_GEN) \
-		--out_dir $(dir $(TRAFFIC_CFG)) \
+		--out_dir $(JOB_DIR) \
 		--tb $(TRAFFIC_TB) \
 		--traffic_cfg $(TRAFFIC_CFG) \
 		--floonoc_cfg $(FLOO_CFG)
 
 vsim-jobs-clean:
-	rm -f $(dir $(TRAFFIC_CFG))*.txt
+	rm -f $(JOB_DIR)*.txt
 
 ##################
 # RTL simulation #
@@ -122,13 +127,13 @@ $(VSIM_RUN)/compile.tcl: vsim-run-create $(BENDER_YML) $(BENDER_LOCK) \
 		echo "vlog -work $(VSIM_WORK) \"$$DPI_FILE\" -ccflags \"-std=c++11\"" >> $@; \
 	done
 
-vsim-run:
+vsim-run: $(VSIM_RUN_DEPS)
 	cd $(VSIM_RUN) && $(VSIM) $(VSIM_FLAGS) $(VSIM_FLAGS_GUI) $(TB_DUT) -do "$(VSIM_WAVES_CMD) $(VSIM_COMMON_CMD)" &>/dev/null
 
-vsim-run-batch:
+vsim-run-batch: $(VSIM_RUN_DEPS)
 	cd $(VSIM_RUN) && $(VSIM) -c $(VSIM_FLAGS) $(TB_DUT) -do "run -a; quit"
 
-vsim-run-batch-waves:
+vsim-run-batch-waves: $(VSIM_RUN_DEPS)
 	cd $(VSIM_RUN) && $(VSIM) -c $(VSIM_FLAGS) $(TB_DUT) -wlf $(VSIM_WLF_NAME) -do "$(VCD_COMMON_CMD) $(VSIM_COMMON_CMD) quit"
 
 vsim-view-wlf:
