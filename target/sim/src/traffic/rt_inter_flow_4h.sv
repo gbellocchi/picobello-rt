@@ -7,6 +7,7 @@
 package dse_scenario_pkg;
 
   import floo_picobello_noc_pkg::*;
+  import sim_picobello_pkg::cl_idx;
 
   // Order and time displacement between critical and interferer groups.
   // -- CriticalFirst=1: critical clusters start first; 0: interferers start first.
@@ -20,7 +21,7 @@ package dse_scenario_pkg;
 
   // Critical flow
   localparam int unsigned NumClustersActive = 1;
-  localparam int unsigned IdTestCl[NumClustersActive] = '{ClusterX1Y1SamIdx};
+  localparam int unsigned IdTestCl[NumClustersActive] = '{cl_idx(ClusterX1Y1SamIdx)};
   localparam int unsigned IdTestMem = L2Spm0SamIdx; // Memory tile of the AXI-REALM address region
 
   // Burst length for critical tasks
@@ -39,23 +40,23 @@ package dse_scenario_pkg;
   localparam int unsigned NumClustersInterf = 17;
   localparam int unsigned NumClustersInterfActive = 17;
   localparam int unsigned IdTestClInterf[NumClustersInterf] = '{
-    ClusterX0Y0SamIdx,
-    ClusterX0Y1SamIdx,
-    ClusterX0Y2SamIdx,
-    ClusterX0Y3SamIdx,
-    ClusterX0Y4SamIdx,
-    ClusterX0Y5SamIdx,
-    ClusterX1Y0SamIdx,
-    ClusterX1Y2SamIdx,
-    ClusterX1Y3SamIdx,
-    ClusterX1Y4SamIdx,
-    ClusterX1Y5SamIdx,
-    ClusterX2Y0SamIdx,
-    ClusterX2Y1SamIdx,
-    ClusterX2Y2SamIdx,
-    ClusterX2Y3SamIdx,
-    ClusterX2Y4SamIdx,
-    ClusterX2Y5SamIdx
+    cl_idx(ClusterX0Y0SamIdx),
+    cl_idx(ClusterX0Y1SamIdx),
+    cl_idx(ClusterX0Y2SamIdx),
+    cl_idx(ClusterX0Y3SamIdx),
+    cl_idx(ClusterX0Y4SamIdx),
+    cl_idx(ClusterX0Y5SamIdx),
+    cl_idx(ClusterX1Y0SamIdx),
+    cl_idx(ClusterX1Y2SamIdx),
+    cl_idx(ClusterX1Y3SamIdx),
+    cl_idx(ClusterX1Y4SamIdx),
+    cl_idx(ClusterX1Y5SamIdx),
+    cl_idx(ClusterX2Y0SamIdx),
+    cl_idx(ClusterX2Y1SamIdx),
+    cl_idx(ClusterX2Y2SamIdx),
+    cl_idx(ClusterX2Y3SamIdx),
+    cl_idx(ClusterX2Y4SamIdx),
+    cl_idx(ClusterX2Y5SamIdx)
   };
   localparam int unsigned IdTestMemInterf[NumClustersInterf] = '{
     L2Spm0SamIdx,
