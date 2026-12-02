@@ -154,9 +154,6 @@ module traffic_gen_tile
   //   (AXI4, 64 bit)   |      |--> axi_traffic_gen[narrow]
   //                    +------+
 
-  // Traffic generator address space (AXI-REALM and control register files)
-  axi_narrow_out_addr_t traffic_gen_addr_space_dim = 32'h0000_2000;
-
   // Address map
   axi_pkg::xbar_rule_64_t [NumNoCPlanes-1:0] ni2tg_addr_map;
 
@@ -185,11 +182,11 @@ module traffic_gen_tile
   ) axi_traffic_gen [NumNoCPlanes-1:0]();
 
   // Address map
-  for (genvar i = 0; i < NumNoCPlanes; i++) begin : gen_rt_tile_ni2tg_addr_map
+  for (genvar i = 0; i < NumNoCPlanes; i++) begin : gen_ni2tg_addr_map
     assign ni2tg_addr_map[i] = '{
       idx:        i,
-      start_addr: BaseAddr + i * traffic_gen_addr_space_dim,
-      end_addr:   BaseAddr + (i + 1) * traffic_gen_addr_space_dim
+      start_addr: BaseAddr + i * TrafficGenAddrSpaceDim,
+      end_addr:   BaseAddr + (i + 1) * TrafficGenAddrSpaceDim
     };
   end
 
@@ -198,7 +195,7 @@ module traffic_gen_tile
     .Cfg            (XbarCfgNi2Tg),
     .ATOPS          (1'b0),
     .rule_t         (axi_pkg::xbar_rule_64_t)
-  ) i_rt_tile_ni2tg_xbar (
+  ) i_ni2tg_xbar (
     .clk_i,
     .rst_ni,
     .test_i                 (1'b0),
@@ -233,13 +230,6 @@ module traffic_gen_tile
   localparam int unsigned IdxPortAxiRealm       = 0;
   localparam int unsigned IdxPortTrafficGenCtrl = 1;
 
-  // Traffic generator register files address map
-  axi_narrow_out_addr_t cluster_rt_addr_dim = 32'h0000_1000;
-  axi_narrow_out_addr_t cluster_dma_ctrl_addr_dim = 32'h0000_0100;
-
-  axi_narrow_out_addr_t cluster_rt_addr_offset = 32'h0000_0000;
-  axi_narrow_out_addr_t cluster_dma_ctrl_addr_offset = cluster_rt_addr_offset + cluster_rt_addr_dim;
-
   // AXI4 traffic generator register files
   AXI_BUS #(
     .AXI_ADDR_WIDTH (floo_picobello_noc_pkg::AxiCfgN.AddrWidth),
@@ -267,20 +257,20 @@ module traffic_gen_tile
     NoAddrRules:        NumRulesTg2RegFile
   };
 
-  for (genvar i = 0; i < NumNoCPlanes; i++) begin : gen_rt_tile_tg2regfile_xbar
+  for (genvar i = 0; i < NumNoCPlanes; i++) begin : gen_tg2regfile_xbar
 
     // AXI-REALM port configuration
     assign tg2regfile_addr_map[i][0] = '{
       idx:        IdxPortAxiRealm,
-      start_addr: BaseAddr + i * traffic_gen_addr_space_dim + cluster_rt_addr_offset,
-      end_addr:   BaseAddr + i * traffic_gen_addr_space_dim + cluster_rt_addr_offset + cluster_rt_addr_dim
+      start_addr: BaseAddr + i * TrafficGenAddrSpaceDim + TrafficGenRealmRegOffset,
+      end_addr:   BaseAddr + i * TrafficGenAddrSpaceDim + TrafficGenRealmRegOffset + TrafficGenRealmRegDim
     };
 
-    // DMA control
+    // Traffic generator control
     assign tg2regfile_addr_map[i][1] = '{
       idx:        IdxPortTrafficGenCtrl,
-      start_addr: BaseAddr + i * traffic_gen_addr_space_dim + cluster_dma_ctrl_addr_offset,
-      end_addr:   BaseAddr + i * traffic_gen_addr_space_dim + cluster_dma_ctrl_addr_offset + cluster_dma_ctrl_addr_dim
+      start_addr: BaseAddr + i * TrafficGenAddrSpaceDim + TrafficGenCtrlRegOffset,
+      end_addr:   BaseAddr + i * TrafficGenAddrSpaceDim + TrafficGenCtrlRegOffset + TrafficGenCtrlRegDim
     };
 
     axi_xbar_intf #(
@@ -288,7 +278,7 @@ module traffic_gen_tile
       .Cfg            (XbarCfgTg2RegFile),
       .ATOPS          (1'b0),
       .rule_t         (axi_pkg::xbar_rule_64_t)
-    ) i_rt_tile_tg2regfile_xbar (
+    ) i_tg2regfile_xbar (
       .clk_i,
       .rst_ni,
       .test_i                 (1'b0),
@@ -374,8 +364,8 @@ module traffic_gen_tile
   //   +-----+     +-----------+
 
   // Output data traffic
-  axi_wide_traffic_gen_req_t cluster_rt_wide_out_req;
-  axi_wide_traffic_gen_rsp_t cluster_rt_wide_out_rsp;
+  axi_wide_traffic_gen_req_t traffic_gen_wide_out_req;
+  axi_wide_traffic_gen_rsp_t traffic_gen_wide_out_rsp;
 
   localparam int unsigned FlooDmaWideIndex = int'(Id.x) * picobello_pkg::MeshDim.y + int'(Id.y);
 
@@ -392,15 +382,15 @@ module traffic_gen_tile
   ) i_wide_axi_traffic_gen_wrapper (
     .clk_i                        ( clk_i                                       ),
     .rst_ni                       ( rst_ni                                      ),
-    .axi_out_req_o                ( cluster_rt_wide_out_req                     ),
-    .axi_out_rsp_i                ( cluster_rt_wide_out_rsp                     ),
+    .axi_out_req_o                ( traffic_gen_wide_out_req                    ),
+    .axi_out_rsp_i                ( traffic_gen_wide_out_rsp                    ),
     .regbus_ctrl_regfile_req      ( regbus_ctrl_regfile_req[IdxNoCPlaneWide] ),
     .regbus_ctrl_regfile_rsp      ( regbus_ctrl_regfile_rsp[IdxNoCPlaneWide] )
   );
 
-  // Bind wide cluster outputs to AXI-REALM wide inputs
-  `AXI_ASSIGN_REQ_STRUCT(axi_realm_wide_in_req, cluster_rt_wide_out_req)
-  `AXI_ASSIGN_RESP_STRUCT(cluster_rt_wide_out_rsp, axi_realm_wide_in_rsp)
+  // Bind wide traffic generator outputs to AXI-REALM wide inputs
+  `AXI_ASSIGN_REQ_STRUCT(axi_realm_wide_in_req, traffic_gen_wide_out_req)
+  `AXI_ASSIGN_RESP_STRUCT(traffic_gen_wide_out_rsp, axi_realm_wide_in_rsp)
 
   ////////////////////////////
   // AXI-REALM wide traffic //
@@ -480,8 +470,8 @@ module traffic_gen_tile
   //   +-----+     +-----------+
 
   // Output data traffic
-  axi_narrow_traffic_gen_req_t cluster_rt_narrow_out_req;
-  axi_narrow_traffic_gen_rsp_t cluster_rt_narrow_out_rsp;
+  axi_narrow_traffic_gen_req_t traffic_gen_narrow_out_req;
+  axi_narrow_traffic_gen_rsp_t traffic_gen_narrow_out_rsp;
 
   localparam int unsigned FlooDmaNarrowIndex = 100 + int'(Id.x) * picobello_pkg::MeshDim.y + int'(Id.y);
 
@@ -498,15 +488,15 @@ module traffic_gen_tile
   ) i_narrow_axi_traffic_gen_wrapper (
     .clk_i                        ( clk_i                                         ),
     .rst_ni                       ( rst_ni                                        ),
-    .axi_out_req_o                ( cluster_rt_narrow_out_req                     ),
-    .axi_out_rsp_i                ( cluster_rt_narrow_out_rsp                     ),
+    .axi_out_req_o                ( traffic_gen_narrow_out_req                    ),
+    .axi_out_rsp_i                ( traffic_gen_narrow_out_rsp                    ),
     .regbus_ctrl_regfile_req      ( regbus_ctrl_regfile_req[IdxNoCPlaneNarrow] ),
     .regbus_ctrl_regfile_rsp      ( regbus_ctrl_regfile_rsp[IdxNoCPlaneNarrow] )
   );
 
-  // Bind narrow cluster outputs to AXI-REALM narrow inputs
-  `AXI_ASSIGN_REQ_STRUCT(axi_realm_narrow_in_req, cluster_rt_narrow_out_req)
-  `AXI_ASSIGN_RESP_STRUCT(cluster_rt_narrow_out_rsp, axi_realm_narrow_in_rsp)
+  // Bind narrow traffic generator outputs to AXI-REALM narrow inputs
+  `AXI_ASSIGN_REQ_STRUCT(axi_realm_narrow_in_req, traffic_gen_narrow_out_req)
+  `AXI_ASSIGN_RESP_STRUCT(traffic_gen_narrow_out_rsp, axi_realm_narrow_in_rsp)
 
   //////////////////////////////
   // AXI-REALM narrow traffic //

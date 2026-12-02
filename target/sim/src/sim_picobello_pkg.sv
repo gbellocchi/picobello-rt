@@ -24,6 +24,15 @@ package sim_picobello_pkg;
   localparam int unsigned IdxNoCPlaneWide = 0;
   localparam int unsigned IdxNoCPlaneNarrow = 1;
 
+  // Address map of the tile
+  localparam int unsigned TrafficGenAddrSpaceDim = 32'h0000_2000;
+  // AXI-REALM register file offset
+  localparam int unsigned TrafficGenRealmRegOffset = 32'h0000_0000;
+  localparam int unsigned TrafficGenRealmRegDim = 32'h0000_1000;
+  // Traffic generator control register file (start, done) offset
+  localparam int unsigned TrafficGenCtrlRegOffset = TrafficGenRealmRegOffset + TrafficGenRealmRegDim;
+  localparam int unsigned TrafficGenCtrlRegDim = 32'h0000_0100;
+
   // AXI4 narrow configuration of the traffic generators (traffic generator => AXI-REALM => NI)
   localparam axi_cfg_t AxiCfgNTrafficGen = '{
     AddrWidth: floo_picobello_noc_pkg::AxiCfgN.AddrWidth,

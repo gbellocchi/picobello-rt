@@ -64,9 +64,6 @@ module tb_picobello_dse
   // Experimental statistics
   sim_picobello_pkg::experimental_stats_t experimental_stats;
 
-  // Cluster peripheral address map
-  axi_host_addr_t cluster_rt_addr_offset = 32'h0000_0000; // AXI-REALM register file offset
-
   // File IO
   int fileDescriptor;
   string filePath;
@@ -262,7 +259,7 @@ module tb_picobello_dse
                   automatic int cl_id = IdTestCl[i];
 
                   // Set register file base address
-                  tb_realm_cfg.regfile_addr_base                                              = Sam[cl_id + ClusterX0Y0SamIdx].start_addr + cluster_rt_addr_offset;
+                  tb_realm_cfg.regfile_addr_base                                              = Sam[cl_id + ClusterX0Y0SamIdx].start_addr + TrafficGenRealmRegOffset;
 
                   // Initialize manager ID
                   tb_realm_cfg.mgr_id                                                        = 0;
@@ -333,7 +330,7 @@ module tb_picobello_dse
                   automatic int cl_id = IdTestClInterf[i];
 
                   // Set register file base address
-                  tb_realm_cfg.regfile_addr_base                                              = Sam[cl_id + ClusterX0Y0SamIdx].start_addr + cluster_rt_addr_offset;
+                  tb_realm_cfg.regfile_addr_base                                              = Sam[cl_id + ClusterX0Y0SamIdx].start_addr + TrafficGenRealmRegOffset;
 
                   // Initialize manager ID
                   tb_realm_cfg.mgr_id                                                        = 0;
