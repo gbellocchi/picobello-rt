@@ -418,7 +418,7 @@ module traffic_gen_tile
   // Calculate AXI-REALM register file ID
   assign realm_wide_regfile_id = Id.y + MeshDim.y * Id.x;
 
-  // AXI-REALM unit wide
+  // AXI-REALM unit wide.
   axi_rt_unit_top #(
     .NumManagers       (1), // One traffic generator per AXI-REALM unit
     .AddrWidth         (sim_picobello_pkg::AxiCfgWTrafficGen.AddrWidth),
@@ -431,7 +431,7 @@ module traffic_gen_tile
     .BudgetWidth       (AxiRtBudgetWidth),
     .PeriodWidth       (AxiRtPeriodWidth),
     .RegIdWidth        (AxiRtRegIdWidth),
-    .AxiSizeWidth      (axi_pkg::SizeWidth+1),
+    .AxiSizeWidth      ($clog2(sim_picobello_pkg::AxiCfgWTrafficGen.DataWidth / 8)),
     .CutDecErrors      (1'b0),
     .CutSplitterPaths  (1'b0),
     .UseWriteBuffer    (1'b0),
@@ -524,7 +524,7 @@ module traffic_gen_tile
   // Calculate AXI-REALM register file ID
   assign realm_narrow_regfile_id = Id.y + MeshDim.y * Id.x;
 
-  // AXI-REALM unit narrow
+  // AXI-REALM unit narrow.
   axi_rt_unit_top #(
     .NumManagers       (1), // One traffic generator per AXI-REALM unit
     .AddrWidth         (sim_picobello_pkg::AxiCfgNTrafficGen.AddrWidth),
@@ -537,7 +537,7 @@ module traffic_gen_tile
     .BudgetWidth       (AxiRtBudgetWidth),
     .PeriodWidth       (AxiRtPeriodWidth),
     .RegIdWidth        (AxiRtRegIdWidth),
-    .AxiSizeWidth      (axi_pkg::SizeWidth),
+    .AxiSizeWidth      ($clog2(sim_picobello_pkg::AxiCfgNTrafficGen.DataWidth / 8)),
     .CutDecErrors      (1'b0),
     .CutSplitterPaths  (1'b0),
     .UseWriteBuffer    (1'b0),
