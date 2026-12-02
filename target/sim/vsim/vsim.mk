@@ -68,7 +68,23 @@ JOB_DIR = $(dir $(TRAFFIC_CFG))
 $(eval $(call add_vsim_flag,JOB_NAME))
 $(eval $(call add_vsim_flag,JOB_DIR))
 
-.PHONY: vsim-jobs-create vsim-jobs-clean
+# DSE testbench parameters
+DSE_SCENARIO_SRC = $(VSIM_SRC)/traffic/$(TRAFFIC_CFG_NAME).sv
+DSE_SCENARIO_PKG = $(PB_GEN_DIR)/dse_scenario_pkg.sv
+
+# Only the DSE flow compiles the DSE testbench, its tiles, and the scenario package
+ifeq ($(TB_DUT),tb_picobello_dse)
+SIM_TARGS += -t dse
+VSIM_COMPILE_DEPS += dse-scenario-pkg
+endif
+
+.PHONY: dse-scenario-pkg vsim-jobs-create vsim-jobs-clean
+
+dse-scenario-pkg:
+	@test -f $(DSE_SCENARIO_SRC) || { echo "Error: no DSE scenario $(DSE_SCENARIO_SRC)" \
+		"(TRAFFIC_CFG_NAME=$(TRAFFIC_CFG_NAME))"; exit 1; }
+	@mkdir -p $(PB_GEN_DIR)
+	cp $(DSE_SCENARIO_SRC) $(DSE_SCENARIO_PKG)
 
 vsim-jobs-create: $(TRAFFIC_CFG) $(TRAFFIC_GEN)
 	@mkdir -p $(dir $(TRAFFIC_CFG))
@@ -98,7 +114,8 @@ vsim-compile: $(VSIM_RUN)/compile.tcl $(PB_HW_ALL)
 vsim-run-create:
 	@mkdir -p $(VSIM_LOG)
 
-$(VSIM_RUN)/compile.tcl: vsim-run-create $(BENDER_YML) $(BENDER_LOCK)
+$(VSIM_RUN)/compile.tcl: vsim-run-create $(BENDER_YML) $(BENDER_LOCK) \
+		$(PB_GEN_DIR)/floo_picobello_noc_pkg.sv $(VSIM_COMPILE_DEPS)
 	$(BENDER) script vsim --compilation-mode common $(COMMON_TARGS) $(SIM_TARGS) --vlog-arg="$(VLOG_ARGS)"> $@
 	echo 'vlog -work $(VSIM_WORK) "$(realpath $(CHS_ROOT))/target/sim/src/elfloader.cpp" -ccflags "-std=c++11"' >> $@
 	@for DPI_FILE in $(realpath $(VSIM_SRC))/dpi/*.cpp; do \
