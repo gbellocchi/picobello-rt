@@ -64,7 +64,7 @@ $(eval $(call add_vsim_flag,VSIM_LOG))
 VSIM_FLAGS += -voptargs=+acc
 VSIM_FLAGS += -voptargs=+vpi
 
-VSIM_COMPILE_DEPS = $(CHS_HW_ALL) $(CHS_SIM_ALL) $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv
+VSIM_COMPILE_DEPS = $(CHS_HW_ALL) $(CHS_SIM_ALL) $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv dse-scenario-pkg
 VSIM_RUN_DEPS = vsim-jobs-create
 
 # Bender needs the generated files
@@ -78,12 +78,22 @@ FORCE:
 TRAFFIC_CFG_NAME ?= $(basename $(notdir $(FLOO_CFG)))
 TRAFFIC_CFG = $(VSIM_SRC)/traffic/$(TRAFFIC_CFG_NAME).yml
 
+# Testbench parameters of the scenario
+DSE_SCENARIO_SRC = $(VSIM_SRC)/traffic/$(TRAFFIC_CFG_NAME).sv
+DSE_SCENARIO_PKG = $(PB_GEN_DIR)/dse_scenario_pkg.sv
+
 JOB_NAME = traffic
 JOB_DIR = $(PB_GEN_DIR)/traffic/
 $(eval $(call add_vsim_flag,JOB_NAME))
 $(eval $(call add_vsim_flag,JOB_DIR))
 
-.PHONY: vsim-jobs-create vsim-jobs-clean
+.PHONY: dse-scenario-pkg vsim-jobs-create vsim-jobs-clean
+
+dse-scenario-pkg:
+	@test -f $(DSE_SCENARIO_SRC) || { echo "Error: no DSE scenario $(DSE_SCENARIO_SRC)" \
+		"(TRAFFIC_CFG_NAME=$(TRAFFIC_CFG_NAME))"; exit 1; }
+	@mkdir -p $(PB_GEN_DIR)
+	cp $(DSE_SCENARIO_SRC) $(DSE_SCENARIO_PKG)
 
 vsim-jobs-create: $(TRAFFIC_CFG) vsim-jobs-clean
 	@mkdir -p $(JOB_DIR)
