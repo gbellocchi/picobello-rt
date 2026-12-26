@@ -41,13 +41,17 @@ fpga-ip:
 		-source picobello_ip_xact.tcl \
 		-tclargs $(VIVADO_BUILD)
 
+# Bender writes either the defines or the include directories, not both
+FPGA_BENDER = $(BENDER) script vivado $(COMMON_TARGS) $(FPGA_TARGS)
+
 fpga-bender:
-	$(BENDER) script vivado --only-defines --only-includes $(COMMON_TARGS) $(FPGA_TARGS) > \
-		$(VIVADO_BUILD)/define_defines_includes.tcl
-	$(BENDER) script vivado --only-defines --only-includes --no-simset $(COMMON_TARGS) $(FPGA_TARGS) > \
+	$(FPGA_BENDER) --only-defines > $(VIVADO_BUILD)/define_defines_includes.tcl
+	$(FPGA_BENDER) --only-includes >> $(VIVADO_BUILD)/define_defines_includes.tcl
+	$(FPGA_BENDER) --only-defines --no-simset > \
 		$(VIVADO_BUILD)/define_defines_includes_no_simset.tcl
-	$(BENDER) script vivado --only-sources $(COMMON_TARGS) $(FPGA_TARGS) > \
-		$(VIVADO_BUILD)/define_sources.tcl
+	$(FPGA_BENDER) --only-includes --no-simset >> \
+		$(VIVADO_BUILD)/define_defines_includes_no_simset.tcl
+	$(FPGA_BENDER) --only-sources > $(VIVADO_BUILD)/define_sources.tcl
 
 fpga-gen:
 	mkdir -p $(VIVADO_BUILD)

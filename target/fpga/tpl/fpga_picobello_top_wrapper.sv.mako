@@ -55,6 +55,8 @@ module fpga_picobello_top_wrapper
     .test_mode_i         (1'b0),
     .boot_mode_i,
     .rtc_i,
+    // Software controls the clock gating and the reset of the tiles
+    .clk_rst_bypass_i    (1'b0),
     // JTAG
     .jtag_tck_i,
     .jtag_trst_ni,
@@ -90,6 +92,9 @@ module fpga_picobello_top_wrapper
     .gpio_i,
     .gpio_o,
     .gpio_en_o,
+    // Chip-level registers (not available on FPGA)
+    .reg_req_o           (),
+    .reg_rsp_i           ('0),
     // Serial link (not available on FPGA)
     .slink_rcv_clk_i     ('0),
     .slink_rcv_clk_o     (),
