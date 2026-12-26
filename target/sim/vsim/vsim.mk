@@ -64,7 +64,8 @@ $(eval $(call add_vsim_flag,VSIM_LOG))
 VSIM_FLAGS += -voptargs=+acc
 VSIM_FLAGS += -voptargs=+vpi
 
-VSIM_COMPILE_DEPS = $(CHS_HW_ALL) $(CHS_SIM_ALL) $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv dse-scenario-pkg
+VSIM_COMPILE_DEPS = $(CHS_HW_ALL) $(CHS_SIM_ALL) $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv dse-scenario-pkg \
+	$(PB_GEN_DIR)/floo_dma_reg_pkg.sv $(PB_GEN_DIR)/floo_dma_reg_top.sv
 VSIM_RUN_DEPS = vsim-jobs-create
 
 # Bender needs the generated files
@@ -73,6 +74,12 @@ $(VSIM_BUILD)/compile.tcl: | $(VSIM_COMPILE_DEPS)
 # The scenario can change between two runs: always regenerate what depends on `FLOO_CFG`
 $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv: FORCE
 FORCE:
+
+# Registers of the traffic generators (`regtool` writes both files)
+$(PB_GEN_DIR)/floo_dma_reg_pkg.sv: $(PB_GEN_DIR)/floo_dma_reg_top.sv ;
+$(PB_GEN_DIR)/floo_dma_reg_top.sv: $(VSIM_SRC)/floo_dma.hjson
+	@mkdir -p $(PB_GEN_DIR)
+	$(REGTOOL) -r -t $(PB_GEN_DIR) $<
 
 # DMA jobs of the traffic generators
 TRAFFIC_CFG_NAME ?= $(basename $(notdir $(FLOO_CFG)))

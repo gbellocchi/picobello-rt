@@ -162,18 +162,6 @@ floo-clean:
 	rm -f $(PB_GEN_DIR)/floo_picobello_noc_pkg.sv
 	rm -f $(PB_GEN_DIR)/picobello_addrmap.rdl
 
-###########################
-# Floo DMA test registers #
-###########################
-
-FLOO_DMA_REGS ?= $(PB_ROOT)/target/sim/src/floo_dma_regs
-REGTOOL       ?= $(shell $(BENDER) path register_interface)/vendor/lowrisc_opentitan/util/regtool.py
-
-.PHONY: floo_dma_regs
-
-floo_dma_regs: $(FLOO_DMA_REGS)/floo_dma.hjson $(REGTOOL)
-	$(REGTOOL) -r -t $(FLOO_DMA_REGS) $<
-
 ###################
 # Physical Design #
 ###################
@@ -307,7 +295,6 @@ help:
 	@echo -e "${Green}vsim-run-batch-waves ${Black}Run in batch mode and dump WLF and VCD waves."
 	@echo -e "${Green}vsim-view-wlf        ${Black}Open the WLF waves in QuestaSim."
 	@echo -e "${Green}vsim-view-vcd        ${Black}Open the VCD waves in Surfer."
-	@echo -e "${Green}floo_dma_regs        ${Black}Regenerate the registers of the traffic generators."
 	@echo -e ""
 	@echo -e "FPGA targets:"
 	@echo -e "${Green}fpga-all             ${Black}Generate, package and build the FPGA design with Vivado."

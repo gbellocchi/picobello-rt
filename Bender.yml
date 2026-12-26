@@ -101,13 +101,13 @@ sources:
       - target/sim/include
     files:
       # Level 0
+      - .generated/dse/floo_dma_reg_pkg.sv
       - target/sim/src/dse_axi_bw_monitor.sv
       - target/sim/src/dpi/dpi_dse.sv
-      - target/sim/src/floo_dma_regs/floo_dma_reg_pkg.sv
       - target/sim/src/sim_picobello_pkg.sv
       # Level 1
       - .generated/dse/dse_scenario_pkg.sv
-      - target/sim/src/floo_dma_regs/floo_dma_reg_top.sv
+      - .generated/dse/floo_dma_reg_top.sv
       # Level 2
       - target/sim/src/floo_dma_test_wrapper.sv
       # Level 3
