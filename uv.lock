@@ -473,19 +473,13 @@ wheels = [
 
 [[package]]
 name = "floogen"
-version = "0.8.0"
-source = { registry = "https://pypi.org/simple" }
+version = "0.8.4"
+source = { git = "https://github.com/pulp-platform/FlooNoC.git?rev=df01d6bfef152ba31e23d881654474372e24e2f7#df01d6bfef152ba31e23d881654474372e24e2f7" }
 dependencies = [
-    { name = "click" },
     { name = "mako" },
-    { name = "matplotlib" },
     { name = "networkx" },
     { name = "pydantic" },
     { name = "ruamel-yaml" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/76/12/b25d1a561b86f5e3d4522197089d065d7c81076f6fe758aa7a9fb6277730/floogen-0.8.0.tar.gz", hash = "sha256:ddc9d1a4e971e0414b8bb076abd917cbe1bf6da2d0b5f8af08f87a5de3c3a966", size = 43558, upload-time = "2026-03-26T19:43:57.478Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/4b/03506e966eff81e89cc0d0dc7003bb08612c7b92d85cf152cde5bc69f798/floogen-0.8.0-py3-none-any.whl", hash = "sha256:089bfb492d009714bb98de3744a6961140fbe3fa412f2d7488e52592d7ca5fca", size = 61577, upload-time = "2026-03-26T19:43:56.452Z" },
 ]
 
 [[package]]
@@ -1525,7 +1519,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "cheshire", virtual = ".deps/cheshire" },
-    { name = "floogen", specifier = ">=0.8.0" },
+    { name = "floogen", git = "https://github.com/pulp-platform/FlooNoC.git?rev=df01d6bfef152ba31e23d881654474372e24e2f7" },
     { name = "peakrdl", specifier = ">=1.5.0" },
     { name = "peakrdl-rawheader", specifier = ">=0.2.4" },
     { name = "snitch", extras = ["kernels"], editable = ".deps/snitch_cluster" },

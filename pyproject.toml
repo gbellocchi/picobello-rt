@@ -35,6 +35,7 @@ members = [
 [tool.uv.sources]
 # To locally edit floogen, also uncomment:
 #   floogen = { workspace = true, editable = true }
+floogen = { git = "https://github.com/pulp-platform/FlooNoC.git", rev = "df01d6bfef152ba31e23d881654474372e24e2f7" }
 snitch = { workspace = true, editable = true }
 cheshire = { workspace = true }
 torch = [{ index = "pytorch-cpu" }]
