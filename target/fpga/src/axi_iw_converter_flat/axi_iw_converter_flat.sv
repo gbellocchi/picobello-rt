@@ -13,6 +13,9 @@
 // Florian Zaruba <zarubaf@iis.ee.ethz.ch>
 // Wolfgang Roenninger <wroennin@iis.ee.ethz.ch>
 
+// Copied from `axi`: keep the original format
+// verilog_format: off
+
 `include "axi/typedef.svh"
 
 /// Flat ports variant of [`axi_iw_converter`](module.axi_iw_converter).

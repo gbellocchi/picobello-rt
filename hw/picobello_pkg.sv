@@ -338,7 +338,7 @@ package picobello_pkg;
   localparam chimney_cfg_t ChimneyClusterCfg = floo_pkg::ChimneyDefaultCfg;
 
   // Atomic support
-  localparam bit          ClusterAtopSupport   = 1'b1;
+  localparam bit ClusterAtopSupport = 1'b1;
   localparam int unsigned ClusterMaxAtomicTxns = 3;
 
   ////////////////
@@ -444,34 +444,33 @@ package picobello_pkg;
 
   // AXI4 narrow configuration of the external host port (see `ext_narrow_tile`)
   localparam axi_cfg_t AxiCfgHost = '{
-    AddrWidth: floo_picobello_noc_pkg::AxiCfgN.AddrWidth,
-    DataWidth: floo_picobello_noc_pkg::AxiCfgN.DataWidth,
-    UserWidth: floo_picobello_noc_pkg::AxiCfgN.UserWidth,
-    InIdWidth: floo_picobello_noc_pkg::AxiCfgN.InIdWidth,
-    OutIdWidth: floo_picobello_noc_pkg::AxiCfgN.OutIdWidth
+      AddrWidth: floo_picobello_noc_pkg::AxiCfgN.AddrWidth,
+      DataWidth: floo_picobello_noc_pkg::AxiCfgN.DataWidth,
+      UserWidth: floo_picobello_noc_pkg::AxiCfgN.UserWidth,
+      InIdWidth: floo_picobello_noc_pkg::AxiCfgN.InIdWidth,
+      OutIdWidth: floo_picobello_noc_pkg::AxiCfgN.OutIdWidth
   };
   typedef logic [AxiCfgHost.AddrWidth-1:0] axi_host_addr_t;
   typedef logic [AxiCfgHost.DataWidth-1:0] axi_host_data_t;
   typedef logic [AxiCfgHost.DataWidth/8-1:0] axi_host_strb_t;
   typedef logic [AxiCfgHost.OutIdWidth-1:0] axi_host_id_t;
   typedef logic [AxiCfgHost.UserWidth-1:0] axi_host_user_t;
-  `AXI_TYPEDEF_ALL_CT(axi_host, axi_host_req_t, axi_host_rsp_t, axi_host_addr_t,
-                      axi_host_id_t, axi_host_data_t, axi_host_strb_t,
-                      axi_host_user_t)
+  `AXI_TYPEDEF_ALL_CT(axi_host, axi_host_req_t, axi_host_rsp_t, axi_host_addr_t, axi_host_id_t,
+                      axi_host_data_t, axi_host_strb_t, axi_host_user_t)
 
   /////////////////
   //  AXI-REALM  //
   /////////////////
 
   // Number of address regions per manager
-  localparam int unsigned AxiRtNumRegions   = 32'd1;
+  localparam int unsigned AxiRtNumRegions = 32'd1;
   // Number of outstanding transactions
-  localparam int unsigned AxiRtNumPending   = 16;
+  localparam int unsigned AxiRtNumPending = 16;
   // Write buffer depth
   localparam int unsigned AxiRtWBufferDepth = 16;
   // QoS parameters
-  localparam int unsigned AxiRtPeriodWidth  = 32'd32;
-  localparam int unsigned AxiRtBudgetWidth  = 32'd32;
+  localparam int unsigned AxiRtPeriodWidth = 32'd32;
+  localparam int unsigned AxiRtBudgetWidth = 32'd32;
 
   // Width of the requester ID of the register file guard, which records the ID that claims the
   // register file and can block the other IDs

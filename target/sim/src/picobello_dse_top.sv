@@ -7,17 +7,18 @@
 module picobello_dse_top
   import picobello_pkg::*;
   import floo_pkg::*;
-  import floo_picobello_noc_pkg::*; #(
+  import floo_picobello_noc_pkg::*;
+#(
   // AXI4 channel types
   parameter type axi_host_req_t = logic,
   parameter type axi_host_rsp_t = logic
 ) (
-  input  logic                        clk_i,
-  input  logic                        rst_ni,
-  input  logic                        test_mode_i,
+  input  logic          clk_i,
+  input  logic          rst_ni,
+  input  logic          test_mode_i,
   // Host control port
-  input  axi_host_req_t               ext_axi_host_req_i,
-  output axi_host_rsp_t               ext_axi_host_rsp_o
+  input  axi_host_req_t ext_axi_host_req_i,
+  output axi_host_rsp_t ext_axi_host_rsp_o
 );
   ///////////////////////////////
   // Parameters and Interfaces //
@@ -40,18 +41,18 @@ module picobello_dse_top
     localparam axi_wide_in_addr_t ClusterBaseAddr = Sam[ClusterSamIdx].start_addr;
 
     traffic_gen_tile #(
-      .BaseAddr         (ClusterBaseAddr),
-      .Id               (ClusterId)
+      .BaseAddr(ClusterBaseAddr),
+      .Id      (ClusterId)
     ) i_traffic_gen_tile (
       .clk_i,
       .rst_ni,
-      .test_enable_i    (test_mode_i),
-      .floo_req_o       (floo_req_out[X][Y]),
-      .floo_rsp_i       (floo_rsp_in[X][Y]),
-      .floo_wide_o      (floo_wide_out[X][Y]),
-      .floo_req_i       (floo_req_in[X][Y]),
-      .floo_rsp_o       (floo_rsp_out[X][Y]),
-      .floo_wide_i      (floo_wide_in[X][Y])
+      .test_enable_i(test_mode_i),
+      .floo_req_o   (floo_req_out[X][Y]),
+      .floo_rsp_i   (floo_rsp_in[X][Y]),
+      .floo_wide_o  (floo_wide_out[X][Y]),
+      .floo_req_i   (floo_req_in[X][Y]),
+      .floo_rsp_o   (floo_rsp_out[X][Y]),
+      .floo_wide_i  (floo_wide_in[X][Y])
     );
   end
 
@@ -62,24 +63,24 @@ module picobello_dse_top
   localparam id_t CheshireId = Sam[CheshireInternalSamIdx].idx;
 
   ext_narrow_tile #(
-    .axi_host_req_t     (axi_host_req_t),
-    .axi_host_rsp_t     (axi_host_rsp_t)
+    .axi_host_req_t(axi_host_req_t),
+    .axi_host_rsp_t(axi_host_rsp_t)
   ) i_ext_narrow_tile (
     .clk_i,
     .rst_ni,
-    .test_enable_i      (test_mode_i),
-    .id_i               (CheshireId),
-    .floo_req_o         (floo_req_out[CheshireId.x][CheshireId.y]),
-    .floo_rsp_i         (floo_rsp_in[CheshireId.x][CheshireId.y]),
-    .floo_wide_o        (floo_wide_out[CheshireId.x][CheshireId.y]),
-    .floo_req_i         (floo_req_in[CheshireId.x][CheshireId.y]),
-    .floo_rsp_o         (floo_rsp_out[CheshireId.x][CheshireId.y]),
-    .floo_wide_i        (floo_wide_in[CheshireId.x][CheshireId.y]),
-    .ext_host_req_i     (ext_axi_host_req_i),
-    .ext_host_rsp_o     (ext_axi_host_rsp_o),
+    .test_enable_i       (test_mode_i),
+    .id_i                (CheshireId),
+    .floo_req_o          (floo_req_out[CheshireId.x][CheshireId.y]),
+    .floo_rsp_i          (floo_rsp_in[CheshireId.x][CheshireId.y]),
+    .floo_wide_o         (floo_wide_out[CheshireId.x][CheshireId.y]),
+    .floo_req_i          (floo_req_in[CheshireId.x][CheshireId.y]),
+    .floo_rsp_o          (floo_rsp_out[CheshireId.x][CheshireId.y]),
+    .floo_wide_i         (floo_wide_in[CheshireId.x][CheshireId.y]),
+    .ext_host_req_i      (ext_axi_host_req_i),
+    .ext_host_rsp_o      (ext_axi_host_rsp_o),
     // No external subordinate attached yet
-    .ext_narrow_out_req_o (),
-    .ext_narrow_out_rsp_i ('0)
+    .ext_narrow_out_req_o(),
+    .ext_narrow_out_rsp_i('0)
   );
 
   //////////////
@@ -93,31 +94,31 @@ module picobello_dse_top
     localparam int MemTileY = int'(MemTileId.y);
 
     mem_tile #(
-      .RouterInFifoDepth  (sim_picobello_pkg::RouterInFifoDepth),
-      .RouterOutFifoDepth (sim_picobello_pkg::RouterOutFifoDepth),
-      .ChimneyCfg         (sim_picobello_pkg::ChimneyL2Cfg),
-      .DelayInput         (sim_picobello_pkg::MemDelayInput),
-      .AxiIdFlatten       (1'b1),
-      .ObiMaxTxns         (sim_picobello_pkg::ObiMaxTxns),
-      .AxiUserAtop (1'b0),
-      .AxiUserAtopMsb (1),
-      .AxiUserAtopLsb (0),
-      .MemTileId (m)
+      .RouterInFifoDepth (sim_picobello_pkg::RouterInFifoDepth),
+      .RouterOutFifoDepth(sim_picobello_pkg::RouterOutFifoDepth),
+      .ChimneyCfg        (sim_picobello_pkg::ChimneyL2Cfg),
+      .DelayInput        (sim_picobello_pkg::MemDelayInput),
+      .AxiIdFlatten      (1'b1),
+      .ObiMaxTxns        (sim_picobello_pkg::ObiMaxTxns),
+      .AxiUserAtop       (1'b0),
+      .AxiUserAtopMsb    (1),
+      .AxiUserAtopLsb    (0),
+      .MemTileId         (m)
     ) i_mem_tile (
       .clk_i,
       .rst_ni,
-      .test_enable_i(test_mode_i),
+      .test_enable_i   (test_mode_i),
       // No clock gating and reset per tile
       .tile_clk_en_i   (1'b1),
       .tile_rst_ni     (rst_ni),
       .clk_rst_bypass_i(1'b1),
-      .id_i         (MemTileId),
-      .floo_req_o   (floo_req_out[MemTileX][MemTileY]),
-      .floo_rsp_i   (floo_rsp_in[MemTileX][MemTileY]),
-      .floo_wide_o  (floo_wide_out[MemTileX][MemTileY]),
-      .floo_req_i   (floo_req_in[MemTileX][MemTileY]),
-      .floo_rsp_o   (floo_rsp_out[MemTileX][MemTileY]),
-      .floo_wide_i  (floo_wide_in[MemTileX][MemTileY])
+      .id_i            (MemTileId),
+      .floo_req_o      (floo_req_out[MemTileX][MemTileY]),
+      .floo_rsp_i      (floo_rsp_in[MemTileX][MemTileY]),
+      .floo_wide_o     (floo_wide_out[MemTileX][MemTileY]),
+      .floo_req_i      (floo_req_in[MemTileX][MemTileY]),
+      .floo_rsp_o      (floo_rsp_out[MemTileX][MemTileY]),
+      .floo_wide_i     (floo_wide_in[MemTileX][MemTileY])
     );
   end
 

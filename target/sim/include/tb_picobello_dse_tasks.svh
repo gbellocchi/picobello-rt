@@ -146,7 +146,7 @@ endtask
 
 // Reset and initialize BW monitor
 task automatic dse_reset_bw_monitor(
-  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters-1:0],
+  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters],
   input int cl_idx
 );
   bw_monitor[cl_idx].rst_r_cnt = 1'b1;
@@ -159,7 +159,7 @@ endtask
 
 // Start BW monitor on read channels
 task automatic dse_start_bw_r_monitor(
-  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters-1:0],
+  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters],
   input int cl_idx
 );
   bw_monitor[cl_idx].en_r_cnt = 1'b1;
@@ -168,7 +168,7 @@ endtask
 
 // Start BW monitor on write channels
 task automatic dse_start_bw_w_monitor(
-  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters-1:0],
+  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters],
   input int cl_idx
 );
   bw_monitor[cl_idx].en_w_cnt = 1'b1;
@@ -177,7 +177,7 @@ endtask
 
 // Stop BW monitor on read channels
 task automatic dse_stop_bw_r_monitor(
-  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters-1:0],
+  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters],
   input int cl_idx
 );
   bw_monitor[cl_idx].en_r_cnt = 1'b0;
@@ -186,7 +186,7 @@ endtask
 
 // Stop BW monitor on write channels
 task automatic dse_stop_bw_w_monitor(
-  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters-1:0],
+  ref sim_picobello_pkg::bw_monitor_cfg_t bw_monitor [picobello_pkg::NumClusters],
   input int cl_idx
 );
   bw_monitor[cl_idx].en_w_cnt = 1'b0;

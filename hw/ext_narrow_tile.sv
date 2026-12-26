@@ -9,29 +9,30 @@
 module ext_narrow_tile
   import floo_pkg::*;
   import floo_picobello_noc_pkg::*;
-  import picobello_pkg::*; #(
-    // AXI4 channel types
-    parameter type axi_host_req_t = logic,
-    parameter type axi_host_rsp_t = logic
+  import picobello_pkg::*;
+#(
+  // AXI4 channel types
+  parameter type axi_host_req_t = logic,
+  parameter type axi_host_rsp_t = logic
 ) (
-  input  logic                                    clk_i,
-  input  logic                                    rst_ni,
-  input  logic                                    test_enable_i,
+  input  logic                             clk_i,
+  input  logic                             rst_ni,
+  input  logic                             test_enable_i,
   // Chimney ports
-  input  id_t                                     id_i,
+  input  id_t                              id_i,
   // Router ports
-  output floo_req_t                 [ West:North] floo_req_o,
-  input  floo_rsp_t                 [ West:North] floo_rsp_i,
-  output floo_wide_t                [ West:North] floo_wide_o,
-  input  floo_req_t                 [ West:North] floo_req_i,
-  output floo_rsp_t                 [ West:North] floo_rsp_o,
-  input  floo_wide_t                [ West:North] floo_wide_i,
+  output floo_req_t           [West:North] floo_req_o,
+  input  floo_rsp_t           [West:North] floo_rsp_i,
+  output floo_wide_t          [West:North] floo_wide_o,
+  input  floo_req_t           [West:North] floo_req_i,
+  output floo_rsp_t           [West:North] floo_rsp_o,
+  input  floo_wide_t          [West:North] floo_wide_i,
   // External manager port (external -> NoC)
-  input  axi_host_req_t                           ext_host_req_i,
-  output axi_host_rsp_t                           ext_host_rsp_o,
+  input  axi_host_req_t                    ext_host_req_i,
+  output axi_host_rsp_t                    ext_host_rsp_o,
   // External subordinate port (NoC -> external)
-  output axi_narrow_out_req_t                     ext_narrow_out_req_o,
-  input  axi_narrow_out_rsp_t                     ext_narrow_out_rsp_i
+  output axi_narrow_out_req_t              ext_narrow_out_req_o,
+  input  axi_narrow_out_rsp_t              ext_narrow_out_rsp_i
 );
 
   ////////////
@@ -79,8 +80,8 @@ module ext_narrow_tile
   // Chimney //
   /////////////
 
-  floo_picobello_noc_pkg::axi_narrow_in_req_t  narrow_in_req;
-  floo_picobello_noc_pkg::axi_narrow_in_rsp_t  narrow_in_rsp;
+  floo_picobello_noc_pkg::axi_narrow_in_req_t narrow_in_req;
+  floo_picobello_noc_pkg::axi_narrow_in_rsp_t narrow_in_rsp;
 
   localparam chimney_cfg_t ChimneyCfgN = set_ports(ChimneyDefaultCfg, 1'b1, 1'b1);
   localparam chimney_cfg_t ChimneyCfgW = set_ports(ChimneyDefaultCfg, 1'b0, 1'b0);

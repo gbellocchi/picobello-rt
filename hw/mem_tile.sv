@@ -222,12 +222,12 @@ module mem_tile
     .axi_aw_chan_t(axi_nw_join_aw_chan_t),
     .axi_w_chan_t (axi_nw_join_w_chan_t)
   ) i_axi_delay (
-    .clk_i        (tile_clk),
-    .rst_ni       (tile_rst_n),
-    .axi_req_i    (axi_req_join),
-    .axi_rsp_o    (axi_rsp_join),
-    .axi_req_o    (axi_req_delay),
-    .axi_rsp_i    (axi_rsp_delay)
+    .clk_i    (tile_clk),
+    .rst_ni   (tile_rst_n),
+    .axi_req_i(axi_req_join),
+    .axi_rsp_o(axi_rsp_join),
+    .axi_req_o(axi_req_delay),
+    .axi_rsp_i(axi_rsp_delay)
   );
 
   ///////////////////////
