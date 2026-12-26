@@ -57,9 +57,6 @@ $(eval $(call add_vsim_flag,VSIM_LOG))
 # Traffic Generation #
 ######################
 
-TRAFFIC_GEN = $(FLOO_ROOT)/util/gen_jobs.py
-TRAFFIC_TB = import_traffic_cfg
-
 TRAFFIC_CFG_NAME ?= $(basename $(notdir $(FLOO_CFG)))
 TRAFFIC_CFG = $(VSIM_SRC)/traffic/$(TRAFFIC_CFG_NAME).yml
 
@@ -91,13 +88,12 @@ dse-scenario-pkg:
 	@mkdir -p $(PB_GEN_DIR)
 	cp $(DSE_SCENARIO_SRC) $(DSE_SCENARIO_PKG)
 
-vsim-jobs-create: $(TRAFFIC_CFG) $(TRAFFIC_GEN) vsim-jobs-clean
+vsim-jobs-create: $(TRAFFIC_CFG) vsim-jobs-clean
 	@mkdir -p $(JOB_DIR)
-	$(BASE_PYTHON) $(TRAFFIC_GEN) \
-		--out_dir $(JOB_DIR) \
-		--tb $(TRAFFIC_TB) \
-		--traffic_cfg $(TRAFFIC_CFG) \
-		--floonoc_cfg $(FLOO_CFG)
+	$(FLOO_GEN) traffic -c $(FLOO_CFG) \
+		--traffic-cfg $(TRAFFIC_CFG) \
+		--traffic-name $(JOB_NAME) \
+		-o $(JOB_DIR)
 
 vsim-jobs-clean:
 	rm -f $(JOB_DIR)*.txt
