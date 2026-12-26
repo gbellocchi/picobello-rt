@@ -8,6 +8,7 @@ version = 1
 [[annotations]]
 path = [
   "README.md",
+  "CONTRIBUTING.md",
   "MLSYS.md",
   "experiments/multicast/README.md",
   "hw/axi_obi/Readme.md",
@@ -23,4 +24,10 @@ path = [
   "uv.lock",
 ]
 SPDX-FileCopyrightText = "2025 ETH Zurich and University of Bologna"
+SPDX-License-Identifier = "SHL-0.51"
+
+# Copied from `axi`, whose header has no SPDX tags
+[[annotations]]
+path = "target/fpga/src/axi_iw_converter_flat/axi_iw_converter_flat.sv"
+SPDX-FileCopyrightText = "2014-2020 ETH Zurich, University of Bologna"
 SPDX-License-Identifier = "SHL-0.51"
