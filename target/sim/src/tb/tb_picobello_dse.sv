@@ -171,7 +171,7 @@ module tb_picobello_dse
     assign bw_noc_ni_wide_req[cl_id] = dut.gen_clusters[cl_id].i_traffic_gen_tile.chimney_wide_in_req;
     assign bw_noc_ni_wide_rsp[cl_id] = dut.gen_clusters[cl_id].i_traffic_gen_tile.chimney_wide_in_rsp;
 
-    axi_bw_monitor #(
+    dse_axi_bw_monitor #(
       .req_t        ( floo_picobello_noc_pkg::axi_wide_in_req_t       ),
       .rsp_t        ( floo_picobello_noc_pkg::axi_wide_in_rsp_t       ),
       .cfg_t        ( sim_picobello_pkg::bw_monitor_cfg_t             ),
@@ -194,7 +194,7 @@ module tb_picobello_dse
     assign bw_noc_ni_narrow_req[cl_id] = dut.gen_clusters[cl_id].i_traffic_gen_tile.chimney_narrow_in_req;
     assign bw_noc_ni_narrow_rsp[cl_id] = dut.gen_clusters[cl_id].i_traffic_gen_tile.chimney_narrow_in_rsp;
 
-    axi_bw_monitor #(
+    dse_axi_bw_monitor #(
       .req_t        ( floo_picobello_noc_pkg::axi_narrow_in_req_t     ),
       .rsp_t        ( floo_picobello_noc_pkg::axi_narrow_in_rsp_t     ),
       .cfg_t        ( sim_picobello_pkg::bw_monitor_cfg_t             ),
