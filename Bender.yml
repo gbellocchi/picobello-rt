@@ -104,7 +104,7 @@ sources:
       - target/sim/include
     files:
       # Level 0
-      - target/sim/src/axi_bw_monitor.sv
+      - target/sim/src/dse_axi_bw_monitor.sv
       - target/sim/src/fixture_picobello_top.sv
       - target/sim/src/floo_dma_regs/floo_dma_reg_pkg.sv
       - target/sim/src/sim_picobello_pkg.sv

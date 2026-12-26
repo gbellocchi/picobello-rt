@@ -7,7 +7,7 @@
 //  - Gianluca Bellocchi <gianluca.bellocchi@unimore.it>
 
 /// An AXI4 Bus Monitor for measuring the throughput and latency of the AXI4 Bus
-module axi_bw_monitor #(
+module dse_axi_bw_monitor #(
   parameter type req_t = logic,
   parameter type rsp_t = logic,
   parameter type cfg_t = logic,
