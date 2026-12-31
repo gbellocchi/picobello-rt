@@ -15,10 +15,22 @@ module mem_tile
   import picobello_pkg::*;
   import obi_pkg::*;
 #(
-  parameter bit          AxiUserAtop    = 1'b1,
-  parameter int unsigned AxiUserAtopMsb = 3,
-  parameter int unsigned AxiUserAtopLsb = 0,
-  parameter int unsigned MemTileId      = 0
+  // Router FIFO depths
+  parameter int unsigned  RouterInFifoDepth  = 2,
+  parameter int unsigned  RouterOutFifoDepth = 2,
+  // NI configuration (the tile enables the ports it uses)
+  parameter chimney_cfg_t ChimneyCfg         = ChimneyDefaultCfg,
+  // AXI delay of the AW, W and AR channels [clock cycles]
+  parameter int unsigned  DelayInput         = 0,
+  // Map all transactions to one AXI ID, so that the memory serves them in order
+  parameter bit           AxiIdFlatten       = 1'b0,
+  // Max outstanding transactions of the AXI-to-OBI converter and of the atomics resolver.
+  // Should be larger than the round-trip latency from the converter to the SRAM.
+  parameter int unsigned  ObiMaxTxns         = 4,
+  parameter bit           AxiUserAtop        = 1'b1,
+  parameter int unsigned  AxiUserAtopMsb     = 3,
+  parameter int unsigned  AxiUserAtopLsb     = 0,
+  parameter int unsigned  MemTileId          = 0
 ) (
   input  logic                    clk_i,
   input  logic                    rst_ni,
@@ -54,8 +66,8 @@ module mem_tile
     .AxiCfgW       (AxiCfgW),
     .RouteAlgo     (RouteCfgNoMcast.RouteAlgo),
     .NumRoutes     (5),
-    .InFifoDepth   (2),
-    .OutFifoDepth  (2),
+    .InFifoDepth   (RouterInFifoDepth),
+    .OutFifoDepth  (RouterOutFifoDepth),
     .id_t          (id_t),
     .hdr_t         (hdr_t),
     .floo_req_t    (floo_req_t),
@@ -108,8 +120,8 @@ module mem_tile
   floo_nw_chimney #(
     .AxiCfgN             (AxiCfgN),
     .AxiCfgW             (AxiCfgW),
-    .ChimneyCfgN         (set_ports(ChimneyDefaultCfg, 1'b1, 1'b0)),
-    .ChimneyCfgW         (set_ports(ChimneyDefaultCfg, 1'b1, 1'b0)),
+    .ChimneyCfgN         (set_ports(ChimneyCfg, 1'b1, 1'b0)),
+    .ChimneyCfgW         (set_ports(ChimneyCfg, 1'b1, 1'b0)),
     .RouteCfg            (RouteCfgNoMcast),
     .AtopSupport         (1'b1),
     .WideRwDecouple      (WideRwDecouple),
@@ -166,8 +178,8 @@ module mem_tile
   `AXI_TYPEDEF_ALL_CT(axi_nw_join, axi_nw_join_req_t, axi_nw_join_rsp_t, axi_wide_out_addr_t,
                       nw_join_id_t, axi_wide_out_data_t, axi_wide_out_strb_t, nw_join_user_t)
 
-  axi_nw_join_req_t axi_req;
-  axi_nw_join_rsp_t axi_rsp;
+  axi_nw_join_req_t axi_req_join, axi_req;
+  axi_nw_join_rsp_t axi_rsp_join, axi_rsp;
 
   floo_nw_join #(
     .AxiCfgN         (axi_cfg_swap_iw(AxiCfgN)),
@@ -189,9 +201,64 @@ module mem_tile
     .axi_narrow_rsp_o(axi_narrow_rsp),
     .axi_wide_req_i  (axi_wide_req),
     .axi_wide_rsp_o  (axi_wide_rsp),
-    .axi_req_o       (axi_req),
-    .axi_rsp_i       (axi_rsp)
+    .axi_req_o       (axi_req_join),
+    .axi_rsp_i       (axi_rsp_join)
   );
+
+  ///////////////
+  // AXI delay //
+  ///////////////
+
+  axi_nw_join_req_t axi_req_delay;
+  axi_nw_join_rsp_t axi_rsp_delay;
+
+  axi_delay #(
+    .DelayInput   (DelayInput),
+    .axi_in_req_t (axi_nw_join_req_t),
+    .axi_in_rsp_t (axi_nw_join_rsp_t),
+    .axi_out_req_t(axi_nw_join_req_t),
+    .axi_out_rsp_t(axi_nw_join_rsp_t),
+    .axi_ar_chan_t(axi_nw_join_ar_chan_t),
+    .axi_aw_chan_t(axi_nw_join_aw_chan_t),
+    .axi_w_chan_t (axi_nw_join_w_chan_t)
+  ) i_axi_delay (
+    .clk_i        (tile_clk),
+    .rst_ni       (tile_rst_n),
+    .axi_req_i    (axi_req_join),
+    .axi_rsp_o    (axi_rsp_join),
+    .axi_req_o    (axi_req_delay),
+    .axi_rsp_i    (axi_rsp_delay)
+  );
+
+  ///////////////////////
+  // AXI ID flattening //
+  ///////////////////////
+
+  if (AxiIdFlatten) begin : gen_axi_id_flattening
+    axi_id_flattening #(
+      .AxiReadFlattenEnable (1'b1),
+      .AxiReadIdValue       (0),
+      .AxiWriteFlattenEnable(1'b1),
+      .AxiWriteIdValue      (0),
+      .MaxTxns              (ChimneyCfg.MaxTxns),
+      .AxiIdWidth           (AxiCfgJoin.OutIdWidth),
+      .axi_in_req_t         (axi_nw_join_req_t),
+      .axi_in_rsp_t         (axi_nw_join_rsp_t),
+      .axi_out_req_t        (axi_nw_join_req_t),
+      .axi_out_rsp_t        (axi_nw_join_rsp_t)
+    ) i_axi_id_flattening (
+      .clk_i        (tile_clk),
+      .rst_ni       (tile_rst_n),
+      .test_enable_i(test_enable_i),
+      .axi_req_i    (axi_req_delay),
+      .axi_rsp_o    (axi_rsp_delay),
+      .axi_req_o    (axi_req),
+      .axi_rsp_i    (axi_rsp)
+    );
+  end else begin : gen_no_axi_id_flattening
+    assign axi_req       = axi_req_delay;
+    assign axi_rsp_delay = axi_rsp;
+  end
 
   ///////////////////////
   // axi2obi converter //
@@ -256,7 +323,7 @@ module mem_tile
 
   // Number of outstanding transactions should be larger than round-trip
   // latency from converter to SRAM
-  localparam int unsigned ObiLatency = 4;
+  localparam int unsigned ObiLatency = ObiMaxTxns;
 
   logic [AxiCfgJoin.OutIdWidth-1:0] axi_in_aw_id, axi_in_ar_id;
   logic [AxiCfgJoin.UserWidth-1:0] axi_in_aw_user, axi_in_ar_user;
@@ -490,6 +557,8 @@ module mem_tile
     .clk_o    (tile_rst_n)
   );
 `endif
+`ifndef TARGET_DSE
+  // The topologies of the DSE flow do not support collectives
   // Add Assertion that no multicast / reduction can enter this tile!
   for (genvar r = 0; r < 4; r++) begin : gen_route_assertions
     `ASSERT(NoCollectivOperation_NReq_In,
@@ -521,5 +590,6 @@ module mem_tile
             floo_wide_i[r].wide[0].wide_aw.payload.addr
             ))
   end
+`endif
 
 endmodule
