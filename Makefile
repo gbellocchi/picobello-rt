@@ -9,7 +9,7 @@ PB_GEN_DIR = $(PB_ROOT)/.generated
 BENDER_ROOT ?= $(PB_ROOT)/.bender
 
 # Configuration files
-FLOO_CFG  ?= $(PB_ROOT)/cfg/picobello_noc.yml
+FLOO_CFG  ?= $(PB_ROOT)/cfg/richie_noc_worst_case.yml
 SN_CFG	  ?= $(PB_ROOT)/cfg/snitch_cluster.json
 PLIC_CFG  ?= $(PB_ROOT)/cfg/rv_plic.cfg.hjson
 SLINK_CFG ?= $(PB_ROOT)/cfg/serial_link.hjson
@@ -40,6 +40,7 @@ BENDER_LOCK = $(PB_ROOT)/Bender.lock
 
 COMMON_TARGS += -t rtl -t cva6 -t cv64a6_imafdchsclic_sv39_wb -t snitch_cluster -t pb_gen_rtl
 SIM_TARGS += -t simulation -t test -t idma_test
+FPGA_TARGS += -t fpga
 
 # Get rid of non-existing PD path dependency warnings
 BENDER += --suppress W22
@@ -197,8 +198,7 @@ include $(PB_ROOT)/sw/sw.mk
 # Simulation #
 ##############
 
-TB_DUT = tb_picobello_top
-SIM_DIR = $(PB_ROOT)
+TB_DUT ?= tb_picobello_fpga
 
 include $(PB_ROOT)/target/sim/vsim/vsim.mk
 include $(PB_ROOT)/target/sim/traces.mk
@@ -208,6 +208,12 @@ include $(PB_ROOT)/target/sim/traces.mk
 ##################
 
 $(call sn_include_deps)
+
+########
+# FPGA #
+########
+
+include $(PB_ROOT)/target/fpga/fpga.mk
 
 ########
 # Misc #
