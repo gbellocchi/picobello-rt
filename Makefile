@@ -9,7 +9,7 @@ PB_GEN_DIR = $(PB_ROOT)/.generated
 BENDER_ROOT ?= $(PB_ROOT)/.bender
 
 # Configuration files
-FLOO_CFG  ?= $(PB_ROOT)/cfg/rt_16cl_1h.yml
+FLOO_CFG  ?= $(PB_ROOT)/cfg/rt_fair_small.yml
 SN_CFG	  ?= $(PB_ROOT)/cfg/snitch_cluster.json
 PLIC_CFG  ?= $(PB_ROOT)/cfg/rv_plic.cfg.hjson
 SLINK_CFG ?= $(PB_ROOT)/cfg/serial_link.hjson
@@ -92,16 +92,16 @@ pb-addrmap: $(PB_GEN_DIR)/pb_addrmap.h $(PB_GEN_DIR)/pb_addrmap.svh
 # Cheshire #
 ############
 
-CLINTCORES ?= 17
-include $(CHS_ROOT)/cheshire.mk
+# CLINTCORES ?= 17
+# include $(CHS_ROOT)/cheshire.mk
 
-$(CHS_ROOT)/hw/rv_plic.cfg.hjson: $(OTPROOT)/.generated2
-$(OTPROOT)/.generated2: $(PLIC_CFG)
-	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+# $(CHS_ROOT)/hw/rv_plic.cfg.hjson: $(OTPROOT)/.generated2
+# $(OTPROOT)/.generated2: $(PLIC_CFG)
+# 	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
 
-$(CHS_ROOT)/hw/serial_link.hjson: $(CHS_SLINK_DIR)/.generated2
-$(CHS_SLINK_DIR)/.generated2:	$(SLINK_CFG)
-	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
+# $(CHS_ROOT)/hw/serial_link.hjson: $(CHS_SLINK_DIR)/.generated2
+# $(CHS_SLINK_DIR)/.generated2:	$(SLINK_CFG)
+# 	flock -x $@ sh -c "cp $< $(CHS_ROOT)/hw/" && touch $@
 
 ##################
 # Snitch Cluster #
@@ -114,7 +114,7 @@ include $(SN_ROOT)/make/rtl.mk
 $(SN_CFG): $(FLOO_CFG)
 	@sed -i 's/nr_clusters: .*/nr_clusters: $(SN_CLUSTERS),/' $@
 
-.PHONY: sn-hw-clean sn-hw-all
+# .PHONY: sn-hw-clean sn-hw-all
 
 sn-hw-all: $(SN_CFG) $(SN_CLUSTER_WRAPPER) $(SN_CLUSTER_PKG)
 sn-hw-clean:
@@ -152,22 +152,22 @@ SPU_REMOTE ?= git@iis-git.ee.ethz.ch:picobello/fhg_spu_cluster.git
 SPU_COMMIT ?= main
 SPU_DIR = $(PB_ROOT)/.deps/fhg_spu_cluster
 
-.PHONY: init-pd clean-pd
+# .PHONY: init-pd clean-pd
 
-init-pd: $(PD_DIR) $(SPU_DIR)
-$(PD_DIR):
-	git clone $(PD_REMOTE) $(PD_DIR)
-	cd $(PD_DIR) && git checkout $(PD_COMMIT)
+# init-pd: $(PD_DIR) $(SPU_DIR)
+# $(PD_DIR):
+# 	git clone $(PD_REMOTE) $(PD_DIR)
+# 	cd $(PD_DIR) && git checkout $(PD_COMMIT)
 
-$(SPU_DIR):
-	-git clone $(SPU_REMOTE) $(SPU_DIR)
-	-cd $(SPU_DIR) && git checkout $(SPU_COMMIT)
+# $(SPU_DIR):
+# 	-git clone $(SPU_REMOTE) $(SPU_DIR)
+# 	-cd $(SPU_DIR) && git checkout $(SPU_COMMIT)
 
-clean-pd:
-	rm -rf $(PD_DIR)
-	rm -rf $(SPU_DIR)
+# clean-pd:
+# 	rm -rf $(PD_DIR)
+# 	rm -rf $(SPU_DIR)
 
--include $(PD_DIR)/pd.mk
+# -include $(PD_DIR)/pd.mk
 
 
 #########################
@@ -192,13 +192,13 @@ clean: picobello-hw-clean
 # Software #
 ############
 
-include $(PB_ROOT)/sw/sw.mk
+# include $(PB_ROOT)/sw/sw.mk
 
 ##############
 # Simulation #
 ##############
 
-TB_DUT ?= tb_picobello_fpga
+TB_DUT ?= tb_picobello_fpga_fair
 
 include $(PB_ROOT)/target/sim/vsim/vsim.mk
 include $(PB_ROOT)/target/sim/traces.mk
